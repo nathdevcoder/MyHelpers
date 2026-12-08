@@ -8,6 +8,10 @@ export default defineConfig({
   base: '/MyHelpers/',
   cleanUrls: true,
   lastUpdated: true,
+  head: [
+    ['link', { rel: 'icon', href: '/MyHelpers/favicon.ico', sizes: '32x32' }],
+    ['link', { rel: 'icon', href: '/MyHelpers/icon-dark.svg', type: 'image/svg+xml' }],
+  ],
   themeConfig: {
     nav: [
       { text: 'Guide', link: '/guide/getting-started' },
