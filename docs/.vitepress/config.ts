@@ -10,7 +10,8 @@ export default defineConfig({
   lastUpdated: true,
   head: [
     ['link', { rel: 'icon', href: '/MyHelpers/favicon.ico', sizes: '32x32' }],
-    ['link', { rel: 'icon', href: '/MyHelpers/icon-dark.svg', type: 'image/svg+xml' }],
+    ['link', { rel: 'icon', href: '/MyHelpers/favicon.svg', type: 'image/svg+xml' }],
+    ['link', { rel: 'apple-touch-icon', href: '/MyHelpers/apple-touch-icon.png' }],
   ],
   themeConfig: {
     nav: [

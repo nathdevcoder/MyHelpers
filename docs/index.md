@@ -5,10 +5,6 @@ hero:
   name: MyHelpers
   text: Small, typed DOM helpers
   tagline: Events, elements, observers, page-to-page state and formatting for Shopify themes and plain sites. Under 10 kB gzipped, no dependencies.
-  image:
-    light: /icon.svg
-    dark: /icon-dark.svg
-    alt: MyHelpers logo
   actions:
     - theme: brand
       text: Get started
