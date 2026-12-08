@@ -3,7 +3,7 @@
 Event listeners in one line, which you can remove by name.
 
 ```js
-import { Listener } from 'helpersmodule'
+import { Listener } from '@nathdevcoder/myhelpers'
 const listener = new Listener()
 ```
 

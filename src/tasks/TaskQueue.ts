@@ -1,4 +1,4 @@
-import { Queue } from '../structures/Queue'
+import { Queue } from '../structures/Queue.js'
 
 export interface TaskQueueOptions {
   /** How many tasks run at the same time. Default `1`: one after another. */

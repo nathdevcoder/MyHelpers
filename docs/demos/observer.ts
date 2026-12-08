@@ -1,4 +1,4 @@
-import { Listener, Observer, plural } from 'helpersmodule'
+import { Listener, Observer, plural } from '@nathdevcoder/myhelpers'
 import type { Demo } from './types'
 
 const goods = ['👜 Tote', '🧢 Cap', '🧦 Socks', '👕 Tee', '☕ Mug', '🖼️ Poster', '🎒 Backpack', '🧣 Scarf']

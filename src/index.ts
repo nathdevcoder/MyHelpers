@@ -1,7 +1,7 @@
 /**
  * MyHelpers v2. In the browser bundle (`myhelpers.iife.js`) everything here is on `window.MyHelpers`.
  */
-export { Listener } from './listener/Listener'
+export { Listener } from './listener/Listener.js'
 export type {
   EventFor,
   EventName,
@@ -13,12 +13,12 @@ export type {
   OnOptions,
   TimingOptions,
   Unsubscribe,
-} from './listener/Listener'
+} from './listener/Listener.js'
 
-export { DEFAULT_BREAKPOINTS, Setter } from './setter/Setter'
-export type { Breakpoint, Breakpoints, DisplayValue, MediaHandlers, MediaInstruction, MediaRange, SelectOptions, StyleMap } from './setter/Setter'
+export { DEFAULT_BREAKPOINTS, Setter } from './setter/Setter.js'
+export type { Breakpoint, Breakpoints, DisplayValue, MediaHandlers, MediaInstruction, MediaRange, SelectOptions, StyleMap } from './setter/Setter.js'
 
-export { Observer } from './observer/Observer'
+export { Observer } from './observer/Observer.js'
 export type {
   BatchCallback,
   ElementHandler,
@@ -29,15 +29,15 @@ export type {
   ObserverType,
   OptionsFor,
   WaitForOptions,
-} from './observer/Observer'
+} from './observer/Observer.js'
 
-export { Keeper } from './keeper/Keeper'
-export type { AddOptions, Expires, KeepOptions, KeeperOptions, ListName } from './keeper/Keeper'
+export { Keeper } from './keeper/Keeper.js'
+export type { AddOptions, Expires, KeepOptions, KeeperOptions, ListName } from './keeper/Keeper.js'
 
-export { TaskQueue } from './tasks/TaskQueue'
-export type { AddTaskOptions, TaskQueueOptions } from './tasks/TaskQueue'
+export { TaskQueue } from './tasks/TaskQueue.js'
+export type { AddTaskOptions, TaskQueueOptions } from './tasks/TaskQueue.js'
 
-// LinkedList, Queue, Stack, BinarySearchTree and Graph: import them from 'helpersmodule/structures'.
+// LinkedList, Queue, Stack, BinarySearchTree and Graph: import them from '@nathdevcoder/myhelpers/structures'.
 
 export {
   Formatter,
@@ -57,8 +57,8 @@ export {
   stripHtml,
   titleCase,
   truncate,
-} from './formatter/Formatter'
-export type { Countdown, DateStyle, FormatterDefaults, FormatterSet, MoneyOptions } from './formatter/Formatter'
+} from './formatter/Formatter.js'
+export type { Countdown, DateStyle, FormatterDefaults, FormatterSet, MoneyOptions } from './formatter/Formatter.js'
 
-export { InstructionError } from './internal/instruction'
-export type { Pick, Target } from './internal/dom'
+export { InstructionError } from './internal/instruction.js'
+export type { Pick, Target } from './internal/dom.js'

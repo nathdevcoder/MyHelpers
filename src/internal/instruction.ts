@@ -1,4 +1,4 @@
-import type { Pick } from './dom'
+import type { Pick } from './dom.js'
 
 /** Thrown when an instruction string cannot be understood. The message says what was expected. */
 export class InstructionError extends Error {

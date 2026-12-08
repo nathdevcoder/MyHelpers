@@ -2,7 +2,7 @@ import { resolve } from 'node:path'
 import { defineConfig } from 'vitest/config'
 
 // `vite build` makes the main library (ESM + the browser bundle). `vite build --mode structures` adds
-// dist/structures.js, the separate 'helpersmodule/structures' entry, which stays out of the browser bundle.
+// dist/structures.js, the separate '@nathdevcoder/myhelpers/structures' entry, which stays out of the browser bundle.
 export default defineConfig(({ mode }) => ({
   build: {
     outDir: resolve(import.meta.dirname, 'dist'),

@@ -1,4 +1,4 @@
-// Every value is !default: override with `@use 'helpersmodule/styles' as h with ($primary: #9b2d24);`
+// Every value is !default: override with `@use '@nathdevcoder/myhelpers/styles' as h with ($primary: #9b2d24);`
 
 $wide: 1300px !default;
 $normal-wide: 1146px !default;

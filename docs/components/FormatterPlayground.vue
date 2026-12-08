@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { Formatter } from 'helpersmodule'
+import { Formatter } from '@nathdevcoder/myhelpers'
 
 const props = withDefaults(defineProps<{ compact?: boolean }>(), { compact: false })
 

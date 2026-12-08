@@ -39,8 +39,8 @@ export default defineConfig({
     // Docs import the library by its package name and run straight from src/.
     resolve: {
       alias: [
-        { find: /^helpersmodule$/, replacement: fileURLToPath(new URL('../../src/index.ts', import.meta.url)) },
-        { find: /^helpersmodule\/structures$/, replacement: fileURLToPath(new URL('../../src/structures/index.ts', import.meta.url)) },
+        { find: /^@nathdevcoder\/myhelpers$/, replacement: fileURLToPath(new URL('../../src/index.ts', import.meta.url)) },
+        { find: /^@nathdevcoder\/myhelpers\/structures$/, replacement: fileURLToPath(new URL('../../src/structures/index.ts', import.meta.url)) },
       ],
     },
   },

@@ -4,7 +4,7 @@
 browser bundle, so pages that don't use them don't download them.
 
 ```js
-import { LinkedList, Queue, Stack, BinarySearchTree, Graph } from 'helpersmodule/structures'
+import { LinkedList, Queue, Stack, BinarySearchTree, Graph } from '@nathdevcoder/myhelpers/structures'
 ```
 
 Without a bundler, load them as a module from the package's `dist/structures.js`:

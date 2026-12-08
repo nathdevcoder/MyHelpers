@@ -1,5 +1,5 @@
 {
-  "name": "helpersmodule",
+  "name": "@nathdevcoder/myhelpers",
   "version": "2.0.0",
   "description": "Small, typed DOM helpers: events, elements, observers, page-to-page state, a task queue, formatters and SCSS utilities. Data structures on their own entry point.",
   "type": "module",
@@ -19,7 +19,8 @@
     },
     "./iife": "./dist/myhelpers.iife.js",
     "./styler.css": "./dist/styler.css",
-    "./styles/*": "./styles/*"
+    "./styles": "./styles/_index.scss",
+    "./styles/*": "./styles/_*.scss"
   },
   "files": [
     "dist",
@@ -52,6 +53,15 @@
   ],
   "author": "Nathaniel M.",
   "license": "ISC",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nathdevcoder/MyHelpers.git"
+  },
+  "homepage": "https://nathdevcoder.github.io/MyHelpers/",
+  "bugs": "https://github.com/nathdevcoder/MyHelpers/issues",
+  "publishConfig": {
+    "access": "public"
+  },
   "devDependencies": {
     "jsdom": "^31.0.1",
     "sass": "^1.108.2",

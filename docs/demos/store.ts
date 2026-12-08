@@ -1,4 +1,4 @@
-import { Formatter, Keeper, Listener, Observer, Setter, TaskQueue } from 'helpersmodule'
+import { Formatter, Keeper, Listener, Observer, Setter, TaskQueue } from '@nathdevcoder/myhelpers'
 import type { Demo } from './types'
 
 type Product = { id: number; name: string; icon: string; price: number; compareAt?: number }

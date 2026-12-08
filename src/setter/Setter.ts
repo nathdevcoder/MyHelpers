@@ -1,5 +1,5 @@
-import { type Pick, type Target, pickFrom, resolve, resolveRoot } from '../internal/dom'
-import { InstructionError, splitInstruction } from '../internal/instruction'
+import { type Pick, type Target, pickFrom, resolve, resolveRoot } from '../internal/dom.js'
+import { InstructionError, splitInstruction } from '../internal/instruction.js'
 
 export type Breakpoint = 'sm' | 'md' | 'lg' | 'xl' | 'xxl'
 export type Breakpoints = Record<Breakpoint, number>

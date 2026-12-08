@@ -10,7 +10,7 @@ page-to-page state, a task queue, formatters and SCSS utilities. No dependencies
 - **Formatter**: money (including Shopify `money_format`), numbers, dates, relative time, handles, text.
 - **TaskQueue**: async tasks in order, one at a time: cart requests that can't finish out of order.
 - **Data structures**: `LinkedList`, `Queue`, `Stack`, `BinarySearchTree`, `Graph`, on their own entry point
-  (`helpersmodule/structures`), so the browser bundle doesn't carry them.
+  (`@nathdevcoder/myhelpers/structures`), so the browser bundle doesn't carry them.
 - **Styles**: SCSS breakpoints (same widths as `Setter`), layout mixins, button, typography, reset.
 
 ## Install
@@ -28,7 +28,7 @@ Everything is on `window.MyHelpers`.
 **With a bundler**:
 
 ```js
-import { Listener, Setter, Observer, Keeper, money } from 'helpersmodule'
+import { Listener, Setter, Observer, Keeper, money } from '@nathdevcoder/myhelpers'
 ```
 
 ## Short strings, objects for extras
@@ -205,7 +205,7 @@ A failed task rejects its own promise; the tasks after it still run.
 ## Data structures
 
 ```js
-import { LinkedList, Queue, Stack, BinarySearchTree, Graph } from 'helpersmodule/structures'
+import { LinkedList, Queue, Stack, BinarySearchTree, Graph } from '@nathdevcoder/myhelpers/structures'
 
 const list = LinkedList.from([1, 2, 3]).insert(0, 0).reverse()   // iterable; at(-1), removeAt, remove, indexOf
 const queue = new Queue(['a', 'b']); queue.dequeue()              // 'a'
@@ -219,8 +219,8 @@ graph.path('a', 'c')                                              // ['a', 'b', 
 ## Styles
 
 ```scss
-@use 'helpersmodule/styles' as h with ($primary: #9b2d24);
-@use 'helpersmodule/styles/reset';
+@use '@nathdevcoder/myhelpers/styles' as h with ($primary: #9b2d24);
+@use '@nathdevcoder/myhelpers/styles/reset';
 
 .header { @include h.row(space-between); @include h.container(h.$wide); }
 .cta { @include h.button(); &:hover { @include h.button-hover(); } }
@@ -228,6 +228,9 @@ graph.path('a', 'c')                                              // ['a', 'b', 
 @include h.between(md, xl, landscape) { … }
 @include h.typography($heading-font: 'Bebas Neue', $body-font: 'Inter');
 ```
+
+Vite and most bundlers find these as written. With the plain `sass` command, write `pkg:@nathdevcoder/myhelpers/styles` and
+run `sass --pkg-importer=node`, or keep the paths and run `sass --load-path=node_modules`.
 
 Or link the built `dist/styler.css` for the reset plus `.container`, `.overlay`, `.position-center`, `.visually-hidden`,
 `.row` and `.col`.
@@ -244,7 +247,7 @@ npm run build      # dist/: ESM, IIFE, .d.ts and styler.css
 
 ## What changed from v1
 
-- Everything is TypeScript with tests (77 of them), built with Vite instead of gulp, tested with Vitest instead of mocha.
+- Everything is TypeScript with tests (175 of them), built with Vite instead of gulp, tested with Vitest instead of mocha.
 - Object options first; instruction strings kept, now validated, and selectors may contain colons.
 - Fixed v1 bugs: `around` media queries ran for any width above the max; `trigerEvent` crashed on unknown keys;
   `LinkedList.insert(0)` never returned and `remove()` did nothing useful; `Tree.remove` lost nodes equal to their

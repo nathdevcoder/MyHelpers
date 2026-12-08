@@ -1,4 +1,4 @@
-import { Listener } from 'helpersmodule'
+import { Listener } from '@nathdevcoder/myhelpers'
 import type { Demo } from './types'
 
 const product = (icon: string, name: string) => `

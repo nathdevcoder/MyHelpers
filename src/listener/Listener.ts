@@ -1,5 +1,5 @@
-import { type Pick, type Target, isElement, resolve, resolveRoot } from '../internal/dom'
-import { InstructionError, parsePick, splitInstruction } from '../internal/instruction'
+import { type Pick, type Target, isElement, resolve, resolveRoot } from '../internal/dom.js'
+import { InstructionError, parsePick, splitInstruction } from '../internal/instruction.js'
 
 export type EventName = keyof HTMLElementEventMap | (string & {})
 

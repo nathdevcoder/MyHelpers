@@ -3,7 +3,7 @@
 Small pieces of shop state that last between pages: recently viewed, a dismissed popup, a cart note.
 
 ```js
-import { Keeper } from 'helpersmodule'
+import { Keeper } from '@nathdevcoder/myhelpers'
 const keeper = new Keeper({ name: 'shop' })
 ```
 

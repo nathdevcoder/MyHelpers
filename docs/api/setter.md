@@ -3,7 +3,7 @@
 Breakpoints, element selection, styles and visibility.
 
 ```js
-import { Setter } from 'helpersmodule'
+import { Setter } from '@nathdevcoder/myhelpers'
 const setter = new Setter()
 ```
 

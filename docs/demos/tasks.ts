@@ -1,4 +1,4 @@
-import { Listener, TaskQueue, plural } from 'helpersmodule'
+import { Listener, TaskQueue, plural } from '@nathdevcoder/myhelpers'
 import type { Demo } from './types'
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))

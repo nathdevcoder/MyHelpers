@@ -1,5 +1,5 @@
-import { type Pick, type Target, resolve, resolveRoot } from '../internal/dom'
-import { InstructionError, parsePick, splitInstruction } from '../internal/instruction'
+import { type Pick, type Target, resolve, resolveRoot } from '../internal/dom.js'
+import { InstructionError, parsePick, splitInstruction } from '../internal/instruction.js'
 
 /** `view` is a shorter name for `intersection`. */
 export type ObserverType = 'intersection' | 'view' | 'mutation' | 'resize'

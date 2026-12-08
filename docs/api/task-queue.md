@@ -3,7 +3,7 @@
 Runs async tasks in order, one at a time. In a shop: cart requests.
 
 ```js
-import { TaskQueue } from 'helpersmodule'
+import { TaskQueue } from '@nathdevcoder/myhelpers'
 const cart = new TaskQueue()
 ```
 

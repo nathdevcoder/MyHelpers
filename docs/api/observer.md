@@ -3,7 +3,7 @@
 Know when elements come into view, change size, or change inside, in one line.
 
 ```js
-import { Observer } from 'helpersmodule'
+import { Observer } from '@nathdevcoder/myhelpers'
 const observer = new Observer()
 ```
 

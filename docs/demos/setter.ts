@@ -1,4 +1,4 @@
-import { Listener, Setter, shopifyMoney } from 'helpersmodule'
+import { Listener, Setter, shopifyMoney } from '@nathdevcoder/myhelpers'
 import type { Demo } from './types'
 
 export const media: Demo = {

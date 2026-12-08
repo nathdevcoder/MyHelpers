@@ -3,7 +3,7 @@
 Plain functions for prices, numbers, dates and text. Import them one by one, or use them all through `Formatter`.
 
 ```js
-import { money, shopifyMoney, Formatter } from 'helpersmodule'
+import { money, shopifyMoney, Formatter } from '@nathdevcoder/myhelpers'
 ```
 
 <script setup>

@@ -1,4 +1,4 @@
-// A small reset. Emits CSS: `@use 'helpersmodule/styles/reset';` once.
+// A small reset. Emits CSS: `@use '@nathdevcoder/myhelpers/styles/reset';` once.
 
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; padding: 0; }

@@ -1,4 +1,4 @@
-import { Keeper, Listener } from 'helpersmodule'
+import { Keeper, Listener } from '@nathdevcoder/myhelpers'
 import type { Demo } from './types'
 
 const products = [

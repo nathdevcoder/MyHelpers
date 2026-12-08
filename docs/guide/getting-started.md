@@ -26,7 +26,7 @@ npm install ../MyHelpers
 ```
 
 ```js
-import { Listener, Setter, Observer, Keeper, Formatter } from 'helpersmodule'
+import { Listener, Setter, Observer, Keeper, Formatter } from '@nathdevcoder/myhelpers'
 ```
 
 ## Your first listener
