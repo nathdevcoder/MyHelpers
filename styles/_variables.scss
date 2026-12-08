@@ -1,0 +1,31 @@
+// Every value is !default: override with `@use 'helpersmodule/styles' as h with ($primary: #9b2d24);`
+
+$wide: 1300px !default;
+$normal-wide: 1146px !default;
+$narrow: 1000px !default;
+
+$space-deep: 120px !default;
+$space-normal: 90px !default;
+$space-shallow: 60px !default;
+$gutter: 20px !default;
+$gutter-mobile: 15px !default;
+
+$primary: #2f5bea !default;
+$primary-hover: #1f43b8 !default;
+$secondary: #6b7280 !default;
+$tertiary: #3e3e3e !default;
+$tertiary-hover: #242424 !default;
+
+$background-primary: #171923 !default;
+$background-secondary: #f7f7f7 !default;
+
+$text-primary: #252525 !default;
+$text-secondary: #646464 !default;
+
+$error: #f44336 !default;
+$warning: #ffa726 !default;
+$info: #29b6f6 !default;
+$success: #66bb6a !default;
+
+$heading-font: system-ui, sans-serif !default;
+$body-font: system-ui, sans-serif !default;

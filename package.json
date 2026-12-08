@@ -1,39 +1,55 @@
 {
   "name": "helpersmodule",
-  "version": "1.0.0",
-  "description": "Creating my Own Helpers",
-  "main": "index.js",
+  "version": "2.0.0",
+  "description": "Small, typed DOM helpers: events, elements, observers, page-to-page state, data structures, formatters and SCSS utilities.",
+  "type": "module",
+  "main": "./dist/myhelpers.js",
+  "module": "./dist/myhelpers.js",
+  "types": "./dist/types/index.d.ts",
+  "unpkg": "./dist/myhelpers.iife.js",
+  "jsdelivr": "./dist/myhelpers.iife.js",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/myhelpers.js"
+    },
+    "./iife": "./dist/myhelpers.iife.js",
+    "./styler.css": "./dist/styler.css",
+    "./styles/*": "./styles/*"
+  },
+  "files": [
+    "dist",
+    "styles"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
   "scripts": {
-    "test": "mocha ./dist/**/*.test.js",
-    "testing": "mocha ./dist/**/*.test.js -w",
-    "build": "tsc"
+    "dev": "vite playground",
+    "build": "npm run build:js && npm run build:types && npm run build:css",
+    "build:js": "vite build",
+    "build:types": "tsc -p tsconfig.build.json",
+    "build:css": "sass styles/styler.scss dist/styler.css --style=compressed --no-source-map",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },
-  "imports": {
-    "#Listener/*": "./dist/js/Listener/*.js",
-    "#Setter/*": "./dist/js/Setter/*.js"
-  },
-  "keywords": [],
+  "keywords": [
+    "dom",
+    "events",
+    "observer",
+    "shopify",
+    "helpers",
+    "typescript"
+  ],
   "author": "Nathaniel M.",
   "license": "ISC",
   "devDependencies": {
-    "@types/chai": "^4.3.11",
-    "@types/jsdom": "^21.1.6",
-    "@types/mocha": "^10.0.6",
-    "autoprefixer": "^10.4.13",
-    "chai": "^4.4.0",
-    "cssnano": "^5.1.14",
-    "cypress": "^12.17.1",
-    "glob-parent": "^5.1.2",
-    "gulp": "^4.0.2",
-    "gulp-concat": "^2.6.1",
-    "gulp-postcss": "^9.0.1",
-    "gulp-sass": "^5.1.0",
-    "gulp-sourcemaps": "^3.0.0",
-    "gulp-terser": "^2.1.0",
-    "gulp-uglify": "^3.0.2",
-    "jsdom": "^24.0.0",
-    "mocha": "^10.3.0",
-    "sass": "^1.62.1",
-    "typescript": "^5.3.3"
+    "jsdom": "^31.0.1",
+    "sass": "^1.108.2",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
   }
 }

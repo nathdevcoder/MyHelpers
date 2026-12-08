@@ -1,242 +1,216 @@
+# MyHelpers
 
+Small, typed helpers for DOM-heavy sites such as Shopify themes: events, elements, media queries, observers,
+page-to-page state, formatters, data structures and SCSS utilities. No dependencies; 7 kB gzipped as one script.
 
-# My Helpers
+- **Listener**: add, remove, emit and delegate events, grouped under keys.
+- **Setter**: select and save elements, set styles, show/hide, swap classes, run code per breakpoint.
+- **Observer**: Intersection, Mutation and Resize observers with one API, plus reveal-once.
+- **Keeper**: state that survives page loads and syncs across tabs, or travels in the URL.
+- **Formatter**: money (including Shopify `money_format`), numbers, dates, relative time, handles, text.
+- **Data structures**: `LinkedList`, `Queue`, `Stack`, `BinarySearchTree`, `Graph`.
+- **Styles**: SCSS breakpoints (same widths as `Setter`), layout mixins, button, typography, reset.
 
+## Install
 
-## The Setter 
+**In a Shopify theme or any plain page**: copy `dist/myhelpers.iife.js` into the theme's `assets/` and load it.
+Everything is on `window.MyHelpers`.
 
-To use the Setter, Copy the Setter.js file in Setter folder
-
-#### Initialize Setter
-```javascript
-    const setter = new Setter()
-```
-#### mediaQuery
-```javascript
-// instruction = filter : mediaQuery
-// filter = min | max 
-// mediaQuery =  sm | md | lg | xl | xxl
-// or 
-// instruction = filter : : minwidth : maxwidth
-// filter = between | around 
-
-// will run only in the first load
-// sample 
-    setter.mediaQuery({
-        instruction: 'min:lg',
-        run: () => console.log('will run if width is greater than 992px in the first load')
-    })
-
-// or 
-    setter.mediaQuery({
-        instruction: 'around::lg:xxl',
-        run: () => {
-            console.log('will run if width is less than 992px and greater than 1400px in the first load')
-        }
-    })
-```
-#### mediaQueries
-```javascript
-    setter.mediaQueries([
-        {
-            instruction: 'around::lg:xxl',
-            run: () => {
-                console.log('will run if width is less than 992px and greater than 1400px in the first load')
-            }
-        },{
-            instruction: 'min:lg',
-            run: () => console.log('will run if width is greater than 992px in the first load')
-        }
-    ])
-```
-#### setElement
-```javascript
-// instruction = key : type : selector
-// key = namekey (unique name, optional, add key if you want to save the elements for later use)
-// type =  all | first | last 
-// or add underscore to get saved elements to reset or set new function
-// type = _all | _first | _last
-// selector = queryselectorAll
-
-//sample without key
-    setter.setElement({
-        instruction: ':all:.product-cards',
-        set: el => {
-            el.classList.add('animate')
-        }
-    })
-
-//sample with key
-    setter.setElement({
-        instruction: 'cards:all:.product-cards',
-        set: el => {
-            el.classList.add('animate')
-        }
-    })
-
-// then to set again the first .product-cards element in the cards key
-    setter.setElement({
-        instruction: 'cards:_first',
-        set: el => {
-            el.classList.add('hidden')
-        }
-    })
-
-// to get all the elements in cards collection 
-    const cards = setter.getElement('cards:_all')
+```liquid
+<script src="{{ 'myhelpers.iife.js' | asset_url }}" defer></script>
+<script type="module">
+  const { Listener, Formatter } = window.MyHelpers
+</script>
 ```
 
+**With a bundler**:
 
-## The Listener 
-
-To use the Listener, Copy the Listener.js file in Listener folder
-
-#### Initialize Listener
-```javascript
-    const listener = new Listener()
+```js
+import { Listener, Setter, Observer, Keeper, money } from 'helpersmodule'
 ```
-#### add event listener
-```javascript
-// instruction = key : event : type : selector
 
-// unique name, optional, add key if you will use custom event, to be trigger
-// key = namekey  
+## Two ways to call things
 
-// add undescore if you want to save callback function and elements to remove/update later
-// key = _namekey  
+Every module takes typed option objects. The short instruction strings from v1 still work on top of them:
+`key:what:pick:selector`, where `pick` is `all`, `first`, `last` (or v1's `one`). The selector is everything after the
+last field, so it may contain colons (`li:not(:first-child)`). A malformed string throws an `InstructionError` that says
+what was expected.
 
-// event = event
-// type =  all | one  
-// selector = element selector
-
-//sample with instruction only
-    listener.listen({
-        instruction: '_cards:click:all:.product-cards',
-        callback: (e) => {
-            e.target.innerText = 'this is clicked'
-        }
-        options: {  }
-    })
-
-//sample with element
-    listener.listen({
-        element: document.getElementById('card'),
-        instruction: ':click',
-        callback: (e) => {
-            e.target.innerText = 'this is clicked'
-        }
-        options: { once: true }
-    }) 
+```js
+// these are the same
+listener.on({ key: 'cards', on: 'click', target: '.product-card', handler })
+listener.on('cards:click:all:.product-card', handler)
 ```
-#### custom event listener
-```javascript
-//custom event sample
-    listener.listen({  
-        instruction: '_custom:activate:all:.target',
-        callback: (e) => {
-            e.target.innerText = 'this is activated'
-            console.log('this is the message from activate event: ' + e.detail.message)
-        } 
-    })
 
-//trigger the custom event
-    listener.trigerEvent('_custom:activate', {
-        message: 'hello, from activate event'
-    }, 4 ) // instruction: string, detail: Object, index of saved elements: number
+Methods that add something return a function that removes it.
+
+## Listener
+
+```js
+const listener = new Listener()
+
+// Handlers get (event, element): element is the bound element, or the delegated match.
+const off = listener.on({ on: 'click', target: '.product-card', handler: (e, card) => card.classList.add('active') })
+off()
+
+// Delegation: one listener on the root, matches elements added later (re-rendered sections, cart drawers…).
+listener.on({ key: 'cart', on: 'click', target: '[data-remove]', root: '#cart-drawer', delegate: true, handler: (e, button) => {} })
+listener.on('cart:click:delegate:[data-remove]', (e, button) => {})
+
+// Reuse the elements saved under a key
+listener.on('cards:mouseenter', (e, card) => {})
+
+// Custom events: emit to every saved element, or to one by index
+listener.on('cards:activate:all:.product-card', (e) => console.log(e.detail.message))
+listener.emit('cards:activate', { message: 'hello' })
+listener.emit('cards:activate', { message: 'only the third' }, 2)
+
+listener.replace('cards:click', newHandler)   // swap the handler
+listener.off('cards:click')                    // one event of a key
+listener.off('cards')                          // everything under a key
+listener.elements('cards')                     // saved elements
+listener.clear()                               // everything
 ```
-#### remove event listener
-```javascript 
-// remove event listener from saved _card collection one by one
-// ignore (
-//      instruction = key : event,
-//      index: index in _card collection array (default 0),
-//      clear: (boolean) to remove saved _card collection after removing one event (default  false)
-// )
 
-  listener.ignore('_card:click', 5) 
-  listener.ignore('_custom:activate') 
-// remove all is not yet added to this function
-``` 
+Delegated `focus`, `blur`, `mouseenter`, `mouseleave` and other non-bubbling events are listened to in the capture phase
+automatically.
 
+## Setter
 
-## The Observer 
+```js
+const setter = new Setter()   // breakpoints: sm 576, md 768, lg 992, xl 1200, xxl 1400
+setter.setBreakpoints({ lg: 1024 })
 
-To use the Observer, Copy the Observer.js file in Observer folder
+// Run once if the range matches now…
+setter.media('min:lg', () => initDesktopMenu())
+setter.media('around:md:xl', () => {})          // below md or from xl up
+// …or keep reacting until stopped (uses matchMedia, so it only fires when the range is crossed)
+const stop = setter.media({ max: 'md' }, { enter: mobileMode, leave: desktopMode, watch: true })
 
-#### Initialize Observer
-```javascript
-    const observer = new Observer()
+setter.toMediaQuery('between:md:xl')            // "(min-width: 768px) and (max-width: 1199.98px)"
+setter.matches({ min: 'lg' })                   // against window.innerWidth
+
+// Select and save. A string is a selector, or an instruction when its second field is a pick.
+setter.select('.product-card', { key: 'cards' })
+setter.select('cards:all:.product-card')        // same
+setter.get('cards', 'first')
+setter.select('cards:_last')                    // "_" reads saved elements
+
+setter.set('cards:_all', (card, i) => card.setAttribute('data-index', i))
+setter.style('.badge', { backgroundColor: 'red', 'font-size': '12px', '--gap': '4px' })
+setter.display('.drawer', 'toggle')             // 'show' restores the previous display
+setter.swapClass('.drawer', 'closed', 'open')   // and back again on the next call
 ```
-#### observe
-```javascript
-// instructions = key : observer : type : targets : parent 
 
-// add key if you want to disconnect observer or anobserve element
-// key = _uniquekey (optional) 
-// observer = intersection | mutation | resize
-// type = one | all
-// targets = query selector
-// parent = query selector (optional)
- 
-// sample intersection observer
-    observer.observe({
-        instructions: '_card:intersection:all:.card',
-        callback: entry => {
-            if(entry.isIntersecting) {
-                entry.target.classList.remove('hidden')
-            } else entry.target.classList.add('hidden')  
-        },
-        options: {} // optional
-    })
+## Observer
 
-// sample mutation observer 
-     observer.observe({
-        instructions: '_paper:mutation:all:.paper',
-        callback: entry => {
-            console.log('child have been changed');
-        },
-        options: {
-            subtree: true,
-            childList: true
-        }
-    })
-    
-// sample resize observer 
-     observer.observe({
-        instructions: '_area:resize:all:.area',
-        callback: entry => {
-            if(entry.contentRect.width < 300) {
-                entry.target.style.background = 'blue'
-            } else entry.target.style.background = 'red'
-        },
-        options: {} // optional 
-    })
-``` 
-#### unobserve element or disconnect observer
-```javascript
-// instructions =  observer : key : type 
-// type = del | undefine (optional) 'del' if you will disconnect observer
+```js
+const observer = new Observer()
 
-// reset = function to run to elements before removing observer (optional)
-// element = element to be unobserve by observer (optional)
-// index = index of element in collection[key] array to be unobserve (optional)
+// Reveal on scroll: stop watching each element after it first becomes visible
+observer.observe({
+  type: 'intersection', target: '.reveal', once: true, options: { threshold: 0.2 },
+  callback: (entry) => entry.isIntersecting && entry.target.classList.add('in'),
+})
 
+observer.observe('area:resize:all:.area', (entry) => {
+  entry.target.classList.toggle('narrow', entry.contentRect.width < 300)
+})
 
-// sample of disconecting observer 
-    observer.disregard({
-        instructions: '_card:intersection:del',
-        reset: el=> el.classList.remove('hidden')
-    })
+// Mutation defaults to { childList: true, subtree: true }
+observer.observe({ key: 'cart', type: 'mutation', target: '#cart-items', callback: (record) => updateTotals() })
 
-// sample of unobserving element by selector
-    observer.disregard({
-        element: document.querySelector('.card.remove'),
-        instructions: '_card:intersection'
-    })
-
-// sample of unobserving element by index of saved elements in collection
-    observer.disregard({
-        index: 4,
-        instructions: '_card:intersection'
-    })
+observer.unobserve('area', 0)                      // by index or element (works for mutation too)
+observer.reobserve('area', { callback: other })    // restart on the same elements
+observer.disconnect('area', (el) => el.classList.remove('narrow'))
 ```
+
+The intersection root may be a selector: `options: { root: '#scroller' }`. Callbacks get a second argument, `stop()`,
+that stops watching that entry's element.
+
+## Keeper
+
+```js
+const keeper = new Keeper({ name: 'shop' })   // storage: 'local' (default) | 'session' | false
+
+keeper.keep('note', 'gift wrap please')
+keeper.update('viewed', (ids = []) => [...new Set([...ids, productId])])
+keeper.get('viewed')
+const stop = keeper.subscribe('viewed', (ids) => render(ids))   // also fires for changes in other tabs
+
+// Carry values to another page in the URL
+keeper.send(['note'], '/pages/checkout')       // or keeper.toURL(...) for the link only
+keeper.receive('note')                         // on the next page
+```
+
+Values are written on every change (no `beforeunload`), and must survive `JSON.stringify`. If storage is full or blocked,
+Keeper keeps working from memory. With TypeScript, `new Keeper<{ note: string; viewed: number[] }>()` types every name.
+
+## Formatter
+
+```js
+money(1999, { cents: true })                                  // "$19.99"
+money(1234.5, { currency: 'EUR', locale: 'de-DE' })           // "1.234,50 €"
+shopifyMoney(249900, '{{amount_with_comma_separator}} €')     // "2.499,00 €"
+percent(0.256)                                                // "26%"
+compact(1250)                                                 // "1.3K"
+date('2026-12-08', 'long')                                    // "December 8, 2026"
+relativeTime(Date.now() - 3_600_000)                          // "1 hour ago"
+plural(3, 'box', 'boxes')                                     // "3 boxes"
+truncate('Heavy duty ball mount', 16)                         // "Heavy duty ball…"
+handleize(`Men's 2" Ball Mount!`)                             // "mens-2-ball-mount"
+titleCase('heavy-duty hitch pin')                             // "Heavy-Duty Hitch Pin"
+```
+
+All of them are also on `Formatter`, e.g. `MyHelpers.Formatter.money(…)`.
+
+## Data structures
+
+```js
+const list = LinkedList.from([1, 2, 3]).insert(0, 0).reverse()   // iterable; at(-1), removeAt, remove, indexOf
+const queue = new Queue(['a', 'b']); queue.dequeue()              // 'a'
+const stack = new Stack([1, 2]); stack.pop()                      // 2
+const tree = new BinarySearchTree([9, 4, 20, 1])                  // unique values; optional comparator
+tree.inOrder(); tree.levelOrder(); tree.remove(4); tree.height
+const graph = new Graph().addEdge('a', 'b').addEdge('b', 'c')     // { directed: true } for one-way edges
+graph.path('a', 'c')                                              // ['a', 'b', 'c']
+```
+
+## Styles
+
+```scss
+@use 'helpersmodule/styles' as h with ($primary: #9b2d24);
+@use 'helpersmodule/styles/reset';
+
+.header { @include h.row(space-between); @include h.container(h.$wide); }
+.cta { @include h.button(); &:hover { @include h.button-hover(); } }
+@include h.down(md) { .header { @include h.col(); } }
+@include h.between(md, xl, landscape) { … }
+@include h.typography($heading-font: 'Bebas Neue', $body-font: 'Inter');
+```
+
+Or link the built `dist/styler.css` for the reset plus `.container`, `.overlay`, `.position-center`, `.visually-hidden`,
+`.row` and `.col`.
+
+## Development
+
+```bash
+npm install
+npm run dev        # playground/ on http://localhost:5173, running straight from src/
+npm test           # Vitest + jsdom
+npm run typecheck
+npm run build      # dist/: ESM, IIFE, .d.ts and styler.css
+```
+
+## What changed from v1
+
+- Everything is TypeScript with tests (77 of them), built with Vite instead of gulp, tested with Vitest instead of mocha.
+- Object options first; instruction strings kept, now validated, and selectors may contain colons.
+- Fixed v1 bugs: `around` media queries ran for any width above the max; `trigerEvent` crashed on unknown keys;
+  `LinkedList.insert(0)` never returned and `remove()` did nothing useful; `Tree.remove` lost nodes equal to their
+  parent; `Graph.addEdge` threw for new vertices; Keeper called an undefined `fillers` and relied on `onbeforeunload`.
+- New: event delegation, `media` watching with enter/leave, reveal-once observers, Keeper subscriptions and cross-tab
+  sync, the whole Formatter module.
+- Removed: Builder leftovers, `List` (an object pretending to be an array), and the client-specific fonts and colours in
+  the SCSS reset (set them with `with (…)` and the `typography` mixin instead). Names were tidied up: `trigerEvent` →
+  `emit`, `Formater` → `Formatter`, `ignore` → `off`, `changeEvent` → `replace`, `toggleClass` → `swapClass`, `disregard` → `unobserve`/`disconnect`.

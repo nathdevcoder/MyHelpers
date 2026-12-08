@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MyHelpers playground</title>
+    <link rel="stylesheet" href="./playground.scss" />
+  </head>
+  <body>
+    <main class="container">
+      <h1>MyHelpers playground</h1>
+      <p class="hint">Runs straight from <code>src/</code>; edits reload live. Open the console too.</p>
+
+      <section>
+        <h2>Listener</h2>
+        <p>Delegated clicks: rows added later still work. <span id="clicks">0 clicks</span></p>
+        <ul id="rows"><li class="row-item">Row 1</li><li class="row-item">Row 2</li></ul>
+        <button id="add-row">Add row</button>
+        <button id="ping">Emit "ping" to every row</button>
+      </section>
+
+      <section>
+        <h2>Setter</h2>
+        <p>Viewport: <strong id="viewport">…</strong> (resize the window)</p>
+        <div class="box">Box</div>
+        <button id="toggle-box">Toggle display</button>
+        <button id="swap-box">Swap class</button>
+      </section>
+
+      <section>
+        <h2>Observer</h2>
+        <p>Cards fade in once as they scroll into view.</p>
+        <div id="cards"></div>
+      </section>
+
+      <section>
+        <h2>Keeper</h2>
+        <p>Kept in localStorage; open a second tab and watch it sync.</p>
+        <input id="note" placeholder="Type a note" />
+        <p>Kept: <strong id="kept">—</strong></p>
+      </section>
+
+      <section>
+        <h2>Formatter</h2>
+        <pre id="formats"></pre>
+      </section>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

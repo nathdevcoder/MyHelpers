@@ -1,0 +1,66 @@
+@use 'sass:list';
+@use 'sass:map';
+@use 'sass:meta';
+
+// Same widths as Setter's DEFAULT_BREAKPOINTS (Bootstrap's), so CSS and JS agree.
+$breakpoints: (
+  'sm': 576px,
+  'md': 768px,
+  'lg': 992px,
+  'xl': 1200px,
+  'xxl': 1400px,
+) !default;
+
+/// The width of a named breakpoint, or `$bp` itself if it is already a length.
+@function width($bp) {
+  @if map.has-key($breakpoints, $bp) {
+    @return map.get($breakpoints, $bp);
+  }
+  @if meta.type-of($bp) == 'number' {
+    @return $bp;
+  }
+  @error 'Unknown breakpoint `#{$bp}`. Use one of #{map.keys($breakpoints)} or a length.';
+}
+
+@function -query($min: null, $max: null, $orientation: null) {
+  $parts: ();
+  @if $min != null {
+    $parts: list.append($parts, '(min-width: #{width($min)})');
+  }
+  @if $max != null {
+    $parts: list.append($parts, '(max-width: #{width($max) - 0.02px})');
+  }
+  @if $orientation != null {
+    $parts: list.append($parts, '(orientation: #{$orientation})');
+  }
+  $query: '';
+  @each $part in $parts {
+    @if $query == '' {
+      $query: $part;
+    } @else {
+      $query: '#{$query} and #{$part}';
+    }
+  }
+  @return $query;
+}
+
+/// Width at or above `$bp`. `@include up(lg) { … }`
+@mixin up($bp, $orientation: null) {
+  @media #{-query($min: $bp, $orientation: $orientation)} {
+    @content;
+  }
+}
+
+/// Width below `$bp`. `@include down(md) { … }`
+@mixin down($bp, $orientation: null) {
+  @media #{-query($max: $bp, $orientation: $orientation)} {
+    @content;
+  }
+}
+
+/// From `$min` up to (not including) `$max`.
+@mixin between($min, $max, $orientation: null) {
+  @media #{-query($min, $max, $orientation)} {
+    @content;
+  }
+}
