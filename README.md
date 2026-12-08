@@ -144,20 +144,23 @@ object form (`{ type, target, root, key, ... }`) work too.
 ## Keeper
 
 ```js
-const keeper = new Keeper({ name: 'shop' })   // storage: 'local' (default) | 'session' | false
+const keeper = new Keeper({ name: 'shop', defaults: { viewed: [] } })   // storage: 'local' (default) | 'session' | false
 
 keeper.keep('note', 'gift wrap please')
-keeper.update('viewed', (ids = []) => [...new Set([...ids, productId])])
-keeper.get('viewed')
-const stop = keeper.subscribe('viewed', (ids) => render(ids))   // also fires for changes in other tabs
+keeper.add('viewed', productId, { max: 8 })              // recently viewed: newest first, no duplicates
+keeper.get('viewed')                                     // [] until something is added (the default)
+keeper.keep('popupSeen', true, { expires: '7d' })        // forgotten after a week: '30m', '12h', '7d', ms or a Date
+keeper.subscribe('viewed', render, { now: true })        // now, and on every change (other scripts and tabs too)
 
 // Carry values to another page in the URL
 keeper.send(['note'], '/pages/checkout')       // or keeper.toURL(...) for the link only
-keeper.receive('note')                         // on the next page
+keeper.receive('note')                         // on the next page; also takes it out of the address bar
 ```
 
 Values are written on every change (no `beforeunload`), and must survive `JSON.stringify`. If storage is full or blocked,
-Keeper keeps working from memory. With TypeScript, `new Keeper<{ note: string; viewed: number[] }>()` types every name.
+Keeper keeps working from memory. Keepers with the same name on one page share their values, so separate scripts never
+overwrite each other. With TypeScript, types come from `defaults`, or `new Keeper<Shop, 'viewed'>()` (the second argument
+names the keys that have defaults).
 
 ## Formatter
 

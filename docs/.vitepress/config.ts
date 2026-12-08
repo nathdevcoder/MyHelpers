@@ -21,6 +21,7 @@ export default defineConfig({
           { text: 'Listener', link: '/api/listener' },
           { text: 'Setter', link: '/api/setter' },
           { text: 'Observer', link: '/api/observer' },
+          { text: 'Keeper', link: '/api/keeper' },
           { text: 'Formatter', link: '/api/formatter' },
         ],
       },

@@ -109,6 +109,14 @@
 .demo-stage .search-results { list-style: none; padding: 0; margin: 8px 0 0; min-height: 24px; }
 .demo-stage .search-results li { margin: 0; font-size: 14px; }
 .demo-stage .side-drawer { margin-top: 12px; }
+.demo-stage button.product { font: inherit; color: inherit; cursor: pointer; }
+.demo-stage button.product:hover { border-color: var(--vp-c-brand-1); }
+.demo-stage .recent { margin-top: 12px; font-size: 14px; }
+.demo-stage .recent-list { margin-left: 6px; font-size: 20px; }
+.demo-stage .newsletter { max-width: 320px; padding: 12px 14px; border: 1px solid var(--vp-c-brand-1); border-radius: 10px; background: var(--vp-c-brand-soft); }
+.demo-stage .note-label { display: grid; gap: 4px; max-width: 360px; font-size: 13px; color: var(--vp-c-text-2); }
+.demo-stage .note-input { padding: 6px 10px; border: 1px solid var(--vp-c-divider); border-radius: 8px; background: var(--vp-c-bg); color: var(--vp-c-text-1); }
+.demo-stage .note-header { margin-top: 12px; }
 .demo-stage .app-slot { margin-top: 8px; min-height: 40px; }
 .demo-stage .review-widget { display: inline-block; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--vp-c-divider); }
 .demo-stage .review-widget.is-styled { border-color: var(--vp-c-brand-1); background: var(--vp-c-brand-soft); color: var(--vp-c-brand-1); }

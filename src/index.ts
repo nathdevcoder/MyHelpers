@@ -32,7 +32,7 @@ export type {
 } from './observer/Observer'
 
 export { Keeper } from './keeper/Keeper'
-export type { KeeperOptions } from './keeper/Keeper'
+export type { AddOptions, Expires, KeepOptions, KeeperOptions, ListName } from './keeper/Keeper'
 
 export { BinarySearchTree } from './structures/BinarySearchTree'
 export type { Compare } from './structures/BinarySearchTree'
