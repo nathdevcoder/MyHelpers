@@ -45,9 +45,16 @@ export type DisplayValue = 'show' | 'hide' | 'toggle' | (string & {})
 const PICKS = new Set(['all', 'first', 'last', 'one', '_all', '_first', '_last', '_one'])
 const ELEMENT_FORMAT = '"key:pick:selector" to select, or "key:_pick" to reuse saved elements (pick = all | first | last)'
 
+/** `"@key"`: no CSS selector starts with `@`, so it cannot be mistaken for one. */
+const SAVED_FORM = /^@([\w-]+)$/
+/** `"key: selector"`: the space after the colon sets it apart from a pseudo-class such as `li:hover`. */
+const NAMED_FORM = /^([\w-]+):\s+(\S[\s\S]*)$/
+
 export class Setter {
   #breakpoints: Breakpoints = { ...DEFAULT_BREAKPOINTS }
   #saved = new Map<string, Element[]>()
+  /** How each saved group was found, so `refresh` can find it again. */
+  #queries = new Map<string, { selector: string; options: SelectOptions }>()
   #hiddenDisplay = new WeakMap<Element, string>()
 
   get breakpoints(): Readonly<Breakpoints> {
@@ -99,18 +106,51 @@ export class Setter {
   }
 
   /**
-   * Finds elements. A string is either a CSS selector or an instruction:
-   * `"cards:all:.product-card"` selects and saves under `cards`, `"cards:_first"` reads the saved ones.
+   * Finds elements. A string is a CSS selector, or one of:
+   * `"cards: .product-card"` selects and saves under `cards`, `"@cards"` reads the saved ones.
+   * Colon instructions do the same with a pick: `"cards:first:.product-card"`, `"cards:_first"`.
    */
   select(target: Target, options: SelectOptions = {}): Element[] {
     if (typeof target === 'string') {
+      if (target.trim().startsWith('@')) {
+        const saved = SAVED_FORM.exec(target.trim())
+        if (!saved) throw new InstructionError(target, '"@key" (use { pick } to take the first or last)')
+        return this.get(saved[1]!, options.pick)
+      }
       const instruction = this.#instruction(target)
       if (instruction?.fromSaved) return this.get(instruction.key, instruction.pick)
       if (instruction) return this.select(instruction.selector, { ...options, pick: instruction.pick, key: instruction.key || options.key })
+      const named = NAMED_FORM.exec(target.trim())
+      if (named) return this.select(named[2]!, { ...options, key: named[1]! })
     }
     const elements = resolve(target, { pick: options.pick ?? 'all', root: resolveRoot(options.root) })
-    if (options.key) this.#saved.set(options.key, elements)
+    if (options.key) {
+      this.#saved.set(options.key, elements)
+      if (typeof target === 'string') this.#queries.set(options.key, { selector: target, options })
+      else this.#queries.delete(options.key)
+    }
     return elements
+  }
+
+  /**
+   * Finds a saved group again with the selector it was saved with, e.g. after a section re-renders.
+   * A group saved from elements rather than a selector just drops the ones no longer on the page.
+   */
+  refresh(key: string): Element[] {
+    const name = key.replace(/^@/, '')
+    const query = this.#queries.get(name)
+    if (!query) {
+      const kept = this.get(name).filter((el) => el.isConnected)
+      if (this.#saved.has(name)) this.#saved.set(name, kept)
+      return [...kept]
+    }
+    const { root } = query.options
+    // A root selector that no longer matches means nothing to find, not "search the whole page".
+    if (typeof root === 'string' && !document.querySelector(root)) {
+      this.#saved.set(name, [])
+      return []
+    }
+    return this.select(query.selector, query.options)
   }
 
   /** Elements saved under `key`. */
@@ -119,6 +159,7 @@ export class Setter {
   }
 
   forget(key: string): boolean {
+    this.#queries.delete(key)
     return this.#saved.delete(key)
   }
 
@@ -129,6 +170,31 @@ export class Setter {
   /** Runs `fn` on each element. */
   set(target: Target, fn: (element: Element, index: number) => void, options?: SelectOptions): this {
     this.select(target, options).forEach(fn)
+    return this
+  }
+
+  /** Sets the text of each element. The value is never read as HTML. */
+  text(target: Target, value: string | number, options?: SelectOptions): this {
+    for (const el of this.select(target, options)) el.textContent = String(value)
+    return this
+  }
+
+  /** Adds or removes one class. `force` true adds, false removes; leave it out to flip. */
+  toggleClass(target: Target, name: string, force?: boolean, options?: SelectOptions): this {
+    for (const el of this.select(target, options)) el.classList.toggle(name, force)
+    return this
+  }
+
+  /**
+   * Sets an attribute. `null` removes it. For attributes such as `disabled` or `hidden`, `true` adds and
+   * `false` removes; `aria-*` and `data-*` attributes keep booleans as the text "true" or "false".
+   */
+  attr(target: Target, name: string, value: string | number | boolean | null, options?: SelectOptions): this {
+    const keepsBooleans = /^(aria|data)-/i.test(name)
+    for (const el of this.select(target, options)) {
+      if (value === null || (value === false && !keepsBooleans)) el.removeAttribute(name)
+      else el.setAttribute(name, value === true && !keepsBooleans ? '' : String(value))
+    }
     return this
   }
 

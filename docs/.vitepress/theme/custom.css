@@ -52,7 +52,8 @@
   border: 1px solid var(--vp-c-brand-1);
   transition: background-color 0.2s, color 0.2s;
 }
-.demo-stage .demo-btn:hover { background: var(--vp-c-brand-1); color: white; }
+.demo-stage .demo-btn:hover:not(:disabled) { background: var(--vp-c-brand-1); color: white; }
+.demo-stage .demo-btn:disabled { color: var(--vp-c-text-3); border-color: var(--vp-c-divider); cursor: not-allowed; }
 .demo-stage p { margin: 8px 0 0; }
 .demo-stage .demo-hint { color: var(--vp-c-text-3); font-size: 13px; }
 .demo-stage .shop-header {

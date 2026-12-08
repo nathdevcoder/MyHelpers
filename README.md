@@ -85,13 +85,20 @@ const stop = setter.media({ max: 'md' }, { enter: mobileMode, leave: desktopMode
 setter.toMediaQuery('between:md:xl')            // "(min-width: 768px) and (max-width: 1199.98px)"
 setter.matches({ min: 'lg' })                   // against window.innerWidth
 
-// Select and save. A string is a selector, or an instruction when its second field is a pick.
-setter.select('.product-card', { key: 'cards' })
-setter.select('cards:all:.product-card')        // same
+// "name: selector" saves (the space matters), "@name" reads them back, anywhere a selector goes
+setter.select('cards: .product-card')
+setter.set('@cards', (card, i) => card.setAttribute('data-index', i))
 setter.get('cards', 'first')
+// colon strings, when you need a pick
+setter.select('cards:first:.product-card')
 setter.select('cards:_last')                    // "_" reads saved elements
+// saved elements are not refreshed on their own: after a re-render
+setter.refresh('cards')
 
-setter.set('cards:_all', (card, i) => card.setAttribute('data-index', i))
+setter.text('.price', '$21.00')
+setter.toggleClass('@cards', 'is-active', true)   // true adds, false removes, leave out to flip
+setter.attr('.buy', 'disabled', soldOut)
+
 setter.style('.badge', { backgroundColor: 'red', 'font-size': '12px', '--gap': '4px' })
 setter.display('.drawer', 'toggle')             // 'show' restores the previous display
 setter.swapClass('.drawer', 'closed', 'open')   // and back again on the next call

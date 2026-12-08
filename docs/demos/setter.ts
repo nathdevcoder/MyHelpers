@@ -54,20 +54,22 @@ export const elements: Demo = {
     const setter = new Setter()
     const listener = new Listener()
 
-    // Find the parts once and keep them by name.
-    setter.select('.swatch', { key: 'swatches', root })
-    setter.select('.sold-out', { key: 'soldOut', root })
-    setter.select('.buy', { key: 'buy', root })
+    // "name: selector" finds the parts once and keeps them by name.
+    setter.select('swatches: .swatch', { root })
+    setter.select('soldOut: .sold-out', { root })
+    setter.select('buy: .buy', { root })
 
     const choose = (swatch: Element) => {
       const data = (swatch as HTMLElement).dataset
       const soldOut = swatch.hasAttribute('data-soldout')
 
-      setter.set('swatches:_all', (other) => other.classList.toggle('is-selected', other === swatch))
+      setter.toggleClass('@swatches', 'is-selected', false)
+      setter.toggleClass(swatch, 'is-selected', true)
       setter.style(root.querySelector('.variant'), { '--variant-color': data.color! })
-      setter.set(root.querySelector('.price'), (price) => (price.textContent = shopifyMoney(data.price!)))
-      setter.display('soldOut:_all', soldOut ? 'show' : 'hide')
-      setter.display('buy:_all', soldOut ? 'hide' : 'show')
+      setter.text('.price', shopifyMoney(data.price!), { root })
+      setter.display('@soldOut', soldOut ? 'show' : 'hide')
+      setter.text('@buy', soldOut ? 'Sold out' : 'Add to cart')
+      setter.attr('@buy', 'disabled', soldOut)
     }
     choose(setter.get('swatches')[0]!)
 
