@@ -15,6 +15,15 @@ page-to-page state, a task queue, formatters and SCSS utilities. No dependencies
 
 ## Install
 
+The package is not on npm yet, so build it first:
+
+```bash
+git clone https://github.com/nathdevcoder/MyHelpers.git
+cd MyHelpers
+npm install
+npm run build
+```
+
 **In a Shopify theme or any plain page**: copy `dist/myhelpers.iife.js` into the theme's `assets/` and load it.
 Everything is on `window.MyHelpers`.
 
@@ -25,7 +34,11 @@ Everything is on `window.MyHelpers`.
 </script>
 ```
 
-**With a bundler**:
+**With a bundler**: install the built folder from your project (adjust the path to where you cloned it), then import.
+
+```bash
+npm install ../MyHelpers
+```
 
 ```js
 import { Listener, Setter, Observer, Keeper, money } from '@nathdevcoder/myhelpers'

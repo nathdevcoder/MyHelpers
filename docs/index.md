@@ -4,7 +4,7 @@ layout: home
 hero:
   name: MyHelpers
   text: Small, typed DOM helpers
-  tagline: Events, elements, observers, page-to-page state and formatting for Shopify themes and plain sites. 7 kB, no dependencies.
+  tagline: Events, elements, observers, page-to-page state and formatting for Shopify themes and plain sites. Under 10 kB gzipped, no dependencies.
   actions:
     - theme: brand
       text: Get started
