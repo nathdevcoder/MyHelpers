@@ -2,6 +2,7 @@
 
 MyHelpers is a set of small classes and functions for the things DOM-heavy sites repeat:
 wiring events, reacting to breakpoints, watching elements, carrying state between pages and formatting prices.
+The goal is less code to write and read for the same result.
 
 ## Install
 
@@ -18,8 +19,10 @@ Copy `dist/myhelpers.iife.js` into the theme's `assets/` folder and load it. Eve
 
 ### With a bundler
 
+The package is not on npm yet. Clone the repo, run `npm install` and `npm run build`, then install it from that folder:
+
 ```bash
-npm install helpersmodule
+npm install ../MyHelpers
 ```
 
 ```js
@@ -31,42 +34,37 @@ import { Listener, Setter, Observer, Keeper, Formatter } from 'helpersmodule'
 ```js
 const listener = new Listener()
 
-listener.on({
-  on: 'click',
-  target: '.product-card',
-  handler: (event, card) => card.classList.toggle('is-selected'),
-})
+listener.on('click .product-card', (event, card) => card.classList.toggle('is-selected'))
 ```
 
-The handler gets the event and the element the listener belongs to. Every method that adds something
-returns a function that removes it:
+The handler gets the event and the element the listener belongs to.
+
+Give it a name when you want to remove it later:
 
 ```js
-const off = listener.on({ on: 'click', target: '.product-card', handler })
-off()
+listener.on('cards: click .product-card', select)
+listener.off('cards')
 ```
 
-## Two ways to call things
+## Short strings, objects for extras
 
-Every module takes an options object. Short **instruction strings** work too:
+The short strings are the everyday way. When you need more than a string can say, pass an object:
 
 ```js
-// the same listener, written both ways
-listener.on({ key: 'cards', on: 'click', target: '.product-card', handler })
-listener.on('cards:click:all:.product-card', handler)
+listener.on({ on: 'click', target: '[data-remove]', root: '#cart-drawer', delegate: true, handler: remove })
 ```
 
-An instruction reads `key:what:pick:selector`:
+Colon strings, `key:what:pick:selector`, work in `Listener`, `Setter` and `Observer`:
 
 | Part | Meaning |
 | --- | --- |
 | `key` | Optional name to group things, so you can remove or reuse them later. |
 | `what` | The event, observer type, or (in `Setter`) the pick itself. |
-| `pick` | `all`, `first` or `last`. |
+| `pick` | `all`, `first` or `last`. `Listener` also takes `delegate`. |
 | `selector` | Everything after that, so it may contain colons, like `li:not(:first-child)`. |
 
-A string that doesn't fit throws an `InstructionError` explaining the expected format. In TypeScript the event
-type is read from the string, so `'cards:click:all:.card'` gives the handler a `MouseEvent`.
+The space form (`'click .card'`) is for `Listener`. A string that doesn't fit throws an `InstructionError` explaining
+the expected format. In TypeScript the event type is read from the string.
 
 ## Next
 

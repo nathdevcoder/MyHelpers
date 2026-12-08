@@ -12,8 +12,18 @@ export type EventFor<E extends string> = E extends keyof HTMLElementEventMap ? H
  */
 export type Handler<E extends string = string> = (event: EventFor<E>, element: Element) => void
 
-/** Pulls the event name out of an instruction such as `"cards:click:all:.card"`. */
-export type InstructionEvent<I extends string> = I extends `${infer _Key}:${infer E}:${infer _Rest}`
+/** Pulls the event name out of `"click .card"`, `"cards: click .card"` or `"cards:click:all:.card"`. */
+export type InstructionEvent<I extends string> = I extends `${infer Head} ${infer Tail}`
+  ? Head extends `${string}:`
+    ? Tail extends `${infer E} ${string}`
+      ? E
+      : string
+    : Head extends `${string}:${string}`
+      ? ColonEvent<I>
+      : Head
+  : ColonEvent<I>
+
+type ColonEvent<I extends string> = I extends `${infer _Key}:${infer E}:${infer _Rest}`
   ? E
   : I extends `${infer _Key}:${infer E}`
     ? E
@@ -55,7 +65,10 @@ interface Binding {
 const NON_BUBBLING = new Set(['focus', 'blur', 'mouseenter', 'mouseleave', 'pointerenter', 'pointerleave', 'load', 'error', 'scroll'])
 const EXACT_TARGET = new Set(['mouseenter', 'mouseleave', 'pointerenter', 'pointerleave'])
 
-const LISTEN_FORMAT = '"key:event:pick:selector" with pick all | first | last | one | delegate, or "key:event" to reuse saved elements'
+const LISTEN_FORMAT = '"event selector", "key: event selector", "key:event:pick:selector" with pick all | first | last | one | delegate, or "key:event" to reuse saved elements'
+
+/** `[key: ]event selector`. The space after the key's colon is what sets it apart from the colon form. */
+const SHORT_FORM = /^(?:([\w-]+):\s+)?([\w.-]+)\s+(\S[\s\S]*)$/
 
 export class Listener {
   #bindings: Binding[] = []
@@ -66,7 +79,9 @@ export class Listener {
    * @example
    * listener.on({ key: 'cards', on: 'click', target: '.product-card', handler: (e, card) => card.classList.add('active') })
    * listener.on({ on: 'click', target: '[data-remove]', delegate: true, root: '#cart', handler: (e, button) => {} })
-   * listener.on('cards:click:all:.product-card', (e, card) => {})
+   * listener.on('click .product-card', (e, card) => {})              // every match
+   * listener.on('cards: click .product-card', (e, card) => {})       // saved as "cards"
+   * listener.on('cards:click:first:.product-card', (e, card) => {})  // when you need a pick
    */
   on<E extends EventName>(options: ListenOptions<E>): Unsubscribe
   on<I extends string>(instruction: I, handler: Handler<InstructionEvent<I>>, options?: AddEventListenerOptions): Unsubscribe
@@ -184,8 +199,13 @@ export class Listener {
 
   #parse(instruction: string, handler: Handler | undefined, options: AddEventListenerOptions | undefined): ListenOptions {
     if (!handler) throw new TypeError(`listener.on("${instruction}") needs a handler.`)
+    const short = SHORT_FORM.exec(instruction.trim())
+    if (short) {
+      const [, key, event = '', selector = ''] = short
+      return { on: event, target: selector, handler, options: options ?? {}, ...(key ? { key } : {}) }
+    }
     const [key = '', event = '', pick = '', selector = ''] = splitInstruction(instruction, 4)
-    if (!event) throw new InstructionError(instruction, LISTEN_FORMAT)
+    if (!event || /\s/.test(event)) throw new InstructionError(instruction, LISTEN_FORMAT)
     const base = { on: event, handler, options: options ?? {}, ...(key ? { key } : {}) }
     if (!pick && !selector) {
       if (!key) throw new InstructionError(instruction, LISTEN_FORMAT)

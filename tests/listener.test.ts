@@ -87,6 +87,50 @@ describe('on (instruction form)', () => {
   })
 })
 
+describe('on (short form)', () => {
+  it('"event selector" binds every match', () => {
+    const handler = vi.fn()
+    listener.on('click .item', handler)
+    $$('.item').forEach((el) => el.click())
+    expect(handler).toHaveBeenCalledTimes(3)
+    expect(listener.keys()).toEqual([])
+  })
+
+  it('"key: event selector" saves under the key', () => {
+    const handler = vi.fn()
+    listener.on('items: click .item', handler)
+    expect(listener.elements('items')).toEqual($$('.item'))
+    expect(listener.off('items:click')).toBe(1)
+    $('.item').click()
+    expect(handler).not.toHaveBeenCalled()
+  })
+
+  it('keeps spaces and colons in the selector', () => {
+    const handler = vi.fn()
+    listener.on('click #list li:not(:first-child)', handler)
+    $$('.item').forEach((el) => el.click())
+    expect(handler).toHaveBeenCalledTimes(2)
+  })
+
+  it('leaves colon strings with spaced selectors alone', () => {
+    const handler = vi.fn()
+    listener.on('items:click:first:#list .item', handler)
+    $('.item').click()
+    expect(handler).toHaveBeenCalledOnce()
+    expect(listener.keys()).toEqual(['items'])
+  })
+
+  it('types the event from the string', () => {
+    listener.on('click #update', (event) => expectTypeOf(event).toEqualTypeOf<PointerEvent>())
+    listener.on('k: keydown #update', (event) => expectTypeOf(event).toEqualTypeOf<KeyboardEvent>())
+    listener.on('k:click:all:#list .item', (event) => expectTypeOf(event).toEqualTypeOf<PointerEvent>())
+  })
+
+  it('rejects a space where a colon belongs', () => {
+    expect(() => listener.on('cart:updated .item', () => {})).toThrow(InstructionError)
+  })
+})
+
 describe('delegation', () => {
   it('matches elements added after binding', () => {
     const seen: string[] = []

@@ -29,18 +29,12 @@ Everything is on `window.MyHelpers`.
 import { Listener, Setter, Observer, Keeper, money } from 'helpersmodule'
 ```
 
-## Two ways to call things
+## Short strings, objects for extras
 
-Every module takes typed option objects. The short instruction strings from v1 still work on top of them:
-`key:what:pick:selector`, where `pick` is `all`, `first`, `last` (or v1's `one`). The selector is everything after the
-last field, so it may contain colons (`li:not(:first-child)`). A malformed string throws an `InstructionError` that says
-what was expected.
-
-```js
-// these are the same
-listener.on({ key: 'cards', on: 'click', target: '.product-card', handler })
-listener.on('cards:click:all:.product-card', handler)
-```
+The goal is less code to write and read. Short strings are the everyday way; option objects cover what a string can't.
+Colon strings, `key:what:pick:selector`, work in Listener, Setter and Observer, with `pick` as `all`, `first`, `last`
+(or v1's `one`). The selector is everything after the last field, so it may contain colons (`li:not(:first-child)`).
+A malformed string throws an `InstructionError` that says what was expected.
 
 Methods that add something return a function that removes it.
 
@@ -50,18 +44,19 @@ Methods that add something return a function that removes it.
 const listener = new Listener()
 
 // Handlers get (event, element): element is the bound element, or the delegated match.
-const off = listener.on({ on: 'click', target: '.product-card', handler: (e, card) => card.classList.add('active') })
-off()
+listener.on('click .product-card', (e, card) => card.classList.add('active'))
+listener.on('cards: click .product-card', select)         // saved as "cards" (the space matters)
+listener.on('cards:click:first:.product-card', select)    // first, last or all
+listener.on('cards:mouseenter', preview)                  // another event on the saved elements
 
-// Delegation: one listener on the root, matches elements added later (re-rendered sections, cart drawers…).
-listener.on({ key: 'cart', on: 'click', target: '[data-remove]', root: '#cart-drawer', delegate: true, handler: (e, button) => {} })
-listener.on('cart:click:delegate:[data-remove]', (e, button) => {})
+// Delegation: one listener, matches elements added later (re-rendered sections, cart drawers…)
+listener.on(':click:delegate:[data-remove]', (e, button) => remove(button))
 
-// Reuse the elements saved under a key
-listener.on('cards:mouseenter', (e, card) => {})
+// Object form, for a root or native options
+listener.on({ on: 'click', target: '[data-remove]', root: '#cart-drawer', delegate: true, handler: remove })
 
 // Custom events: emit to every saved element, or to one by index
-listener.on('cards:activate:all:.product-card', (e) => console.log(e.detail.message))
+listener.on('cards: activate .product-card', (e) => console.log(e.detail.message))
 listener.emit('cards:activate', { message: 'hello' })
 listener.emit('cards:activate', { message: 'only the third' }, 2)
 
