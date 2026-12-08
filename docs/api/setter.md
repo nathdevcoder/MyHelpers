@@ -19,7 +19,7 @@ Change them with `setter.setBreakpoints({ lg: 1024 })`.
 A plain function runs once if the range matches now. With `{ enter, leave, watch: true }` it keeps reacting.
 It uses `matchMedia`, so nothing runs on every resize event, only when a breakpoint is crossed.
 
-<DemoFrame :demo="media" title="Resize your browser window" />
+<DemoFrame :demo="media" title="Store header: resize your browser window" />
 
 <<< @/demos/setter.ts#media{ts}
 
@@ -36,7 +36,7 @@ It uses `matchMedia`, so nothing runs on every resize event, only when a breakpo
 `select` finds elements and can save them under a key. A string is a CSS selector, or an instruction when its second
 part is a pick: `'box:all:.demo-box'` selects and saves, `'box:_all'` reads the saved ones.
 
-<DemoFrame :demo="elements" title="Toggle, swap a class, set styles" />
+<DemoFrame :demo="elements" title="Variant picker: try the sold-out color" />
 
 <<< @/demos/setter.ts#elements{ts}
 

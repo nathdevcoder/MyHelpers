@@ -1,59 +1,79 @@
-import { Listener, Setter } from 'helpersmodule'
+import { Listener, Setter, shopifyMoney } from 'helpersmodule'
 import type { Demo } from './types'
 
 export const media: Demo = {
-  html: `<p class="demo-big">Viewport: <strong data-viewport>…</strong></p><p class="demo-hint">Resize the window to watch it change.</p>`,
+  html: `
+    <div class="shop-header">
+      <strong>Demo Store</strong>
+      <nav class="shop-nav"><span>New</span><span>Bags</span><span>Sale</span></nav>
+      <button class="burger" aria-label="Menu">☰</button>
+    </div>
+    <p class="demo-hint">Make the window narrower than 768px: the links become a menu button.</p>`,
   setup(root, log) {
     // #region media
     const setter = new Setter() // sm 576 · md 768 · lg 992 · xl 1200 · xxl 1400
-    const output = root.querySelector('[data-viewport]')!
-    const names = ['xxl', 'xl', 'lg', 'md', 'sm'] as const
+    const nav = root.querySelector('.shop-nav')!
+    const burger = root.querySelector('.burger')!
 
-    const show = () => {
-      const current = names.find((bp) => setter.matches({ min: bp })) ?? 'xs'
-      output.textContent = `${current} (${window.innerWidth}px)`
+    const layout = (mobile: boolean) => {
+      setter.display(nav, mobile ? 'hide' : 'show')
+      setter.display(burger, mobile ? 'show' : 'hide')
+      log(mobile ? 'mobile header' : 'desktop header')
     }
-    show()
+    layout(setter.matches('max:md'))
 
-    // watch: true keeps reacting each time a breakpoint is crossed.
-    const stops = names.map((bp) =>
-      setter.media(`min:${bp}`, {
-        watch: true,
-        enter: () => (show(), log(`entered min:${bp}`)),
-        leave: () => (show(), log(`left min:${bp}`)),
-      }),
-    )
+    // Runs only when the 768px line is crossed, not on every resize.
+    const stop = setter.media('max:md', {
+      watch: true,
+      enter: () => layout(true),
+      leave: () => layout(false),
+    })
     // #endregion media
-    return () => stops.forEach((stop) => stop())
+    return stop
   },
 }
 
 export const elements: Demo = {
   html: `
-    <div class="demo-box">Box</div>
-    <button class="demo-btn" data-toggle>display: toggle</button>
-    <button class="demo-btn" data-swap>swapClass</button>
-    <button class="demo-btn" data-style>style</button>`,
+    <div class="variant">
+      <div class="variant-image">👕</div>
+      <div>
+        <div class="product-name">Basic tee</div>
+        <div class="price"></div>
+        <div class="swatches">
+          <button class="swatch" data-color="#2f5bea" data-price="1900" data-name="Blue">Blue</button>
+          <button class="swatch" data-color="#9b2d24" data-price="2100" data-name="Red">Red</button>
+          <button class="swatch" data-color="#3e3e3e" data-price="1900" data-name="Black" data-soldout>Black</button>
+        </div>
+        <button class="demo-btn buy">Add to cart</button>
+        <div class="sold-out">Sold out in this color</div>
+      </div>
+    </div>`,
   setup(root, log) {
     // #region elements
     const setter = new Setter()
     const listener = new Listener()
 
-    // Select once and save under a key, then reuse with "box:_all".
-    setter.select('.demo-box', { key: 'box', root })
+    // Find the parts once and keep them by name.
+    setter.select('.swatch', { key: 'swatches', root })
+    setter.select('.sold-out', { key: 'soldOut', root })
+    setter.select('.buy', { key: 'buy', root })
 
-    listener.on({ on: 'click', target: '[data-toggle]', root, handler: () => {
-      setter.display('box:_all', 'toggle')
-      log('display toggled')
-    } })
-    listener.on({ on: 'click', target: '[data-swap]', root, handler: () => {
-      setter.swapClass('box:_all', 'is-off', 'is-on')
-      log(`class is now "${setter.get('box')[0]!.className}"`)
-    } })
-    listener.on({ on: 'click', target: '[data-style]', root, handler: () => {
-      const hue = Math.floor(Math.random() * 360)
-      setter.style('box:_all', { '--box-color': `hsl(${hue} 70% 45%)`, borderRadius: `${hue % 24}px` })
-      log(`style set: hue ${hue}`)
+    const choose = (swatch: Element) => {
+      const data = (swatch as HTMLElement).dataset
+      const soldOut = swatch.hasAttribute('data-soldout')
+
+      setter.set('swatches:_all', (other) => other.classList.toggle('is-selected', other === swatch))
+      setter.style(root.querySelector('.variant'), { '--variant-color': data.color! })
+      setter.set(root.querySelector('.price'), (price) => (price.textContent = shopifyMoney(data.price!)))
+      setter.display('soldOut:_all', soldOut ? 'show' : 'hide')
+      setter.display('buy:_all', soldOut ? 'hide' : 'show')
+    }
+    choose(setter.get('swatches')[0]!)
+
+    listener.on({ on: 'click', target: '.swatch', root, handler: (event, swatch) => {
+      choose(swatch)
+      log(`picked ${swatch.textContent}`)
     } })
     // #endregion elements
     return () => listener.clear()

@@ -18,7 +18,7 @@ listener.on('click .card', toggle)           // every .card
 listener.on('cards: click .card', toggle)    // saved as "cards"
 ```
 
-<DemoFrame :demo="basic" title="Click the cards, then stop listening" />
+<DemoFrame :demo="basic" title="Product grid: save to wishlist" />
 
 <<< @/demos/listener.ts#basic{ts}
 
@@ -39,9 +39,10 @@ In `'cards: click .card'` the space after the colon matters. Everything after th
 
 ## Custom events
 
-Name a group, then `emit` to all of it, or to one element by its position.
+Name a group, then `emit` to it. Here the cart badge and the message both react, and the buttons know nothing about either.
+Pass a position as a third argument to emit to only one element.
 
-<DemoFrame :demo="customEvents" title="Emit to all cards, or only one" />
+<DemoFrame :demo="customEvents" title="Add to cart: other parts of the page update" />
 
 <<< @/demos/listener.ts#custom-events{ts}
 
@@ -50,7 +51,7 @@ Name a group, then `emit` to all of it, or to one element by its position.
 Use this when content is added or re-rendered later: Shopify sections, cart drawer items, infinite scroll.
 Instead of binding each element, there is one listener that checks what was clicked.
 
-<DemoFrame :demo="delegation" title="Click a row, then add one and click it" />
+<DemoFrame :demo="delegation" title="Cart drawer: Remove still works after a re-render" />
 
 <<< @/demos/listener.ts#delegation{ts}
 

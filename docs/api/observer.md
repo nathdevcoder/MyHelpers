@@ -8,7 +8,7 @@ const observer = new Observer()
 ```
 
 <script setup>
-import { reveal, resize } from '../demos/observer'
+import { reveal, resize, cartCount } from '../demos/observer'
 </script>
 
 ## Reveal on scroll
@@ -16,13 +16,13 @@ import { reveal, resize } from '../demos/observer'
 `once: true` stops watching each element after it first becomes visible: the usual fade-in-on-scroll.
 The intersection `root` may be an element or a selector.
 
-<DemoFrame :demo="reveal" title="Scroll inside the box" />
+<DemoFrame :demo="reveal" title="Collection page: scroll inside the box" />
 
 <<< @/demos/observer.ts#reveal{ts}
 
 ## Resize
 
-<DemoFrame :demo="resize" title="Drag the bottom-right corner of the box" />
+<DemoFrame :demo="resize" title="Product card: drag the bottom-right corner" />
 
 <<< @/demos/observer.ts#resize{ts}
 
@@ -30,14 +30,9 @@ The intersection `root` may be an element or a selector.
 
 Defaults to `{ childList: true, subtree: true }` when you pass no options.
 
-```js
-observer.observe({
-  key: 'cart',
-  type: 'mutation',
-  target: '#cart-items',
-  callback: () => updateTotals(),
-})
-```
+<DemoFrame :demo="cartCount" title="Cart badge: follows changes made by anyone" />
+
+<<< @/demos/observer.ts#mutation{ts}
 
 ## API
 
