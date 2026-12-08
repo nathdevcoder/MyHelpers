@@ -1,0 +1,37 @@
+import { fileURLToPath } from 'node:url'
+import { defineConfig } from 'vitepress'
+
+export default defineConfig({
+  title: 'MyHelpers',
+  description: 'Small, typed DOM helpers for Shopify themes and plain sites.',
+  // GitHub Pages serves the repo at /MyHelpers/. Change to '/' for a custom domain.
+  base: '/MyHelpers/',
+  cleanUrls: true,
+  lastUpdated: true,
+  themeConfig: {
+    nav: [
+      { text: 'Guide', link: '/guide/getting-started' },
+      { text: 'API', link: '/api/listener' },
+    ],
+    sidebar: [
+      { text: 'Guide', items: [{ text: 'Getting started', link: '/guide/getting-started' }] },
+      {
+        text: 'API',
+        items: [
+          { text: 'Listener', link: '/api/listener' },
+          { text: 'Setter', link: '/api/setter' },
+          { text: 'Observer', link: '/api/observer' },
+          { text: 'Formatter', link: '/api/formatter' },
+        ],
+      },
+    ],
+    socialLinks: [{ icon: 'github', link: 'https://github.com/nathdevcoder/MyHelpers' }],
+    search: { provider: 'local' },
+    editLink: { pattern: 'https://github.com/nathdevcoder/MyHelpers/edit/main/docs/:path' },
+    footer: { message: 'Released under the ISC License.' },
+  },
+  vite: {
+    // Docs import the library by its package name and run straight from src/.
+    resolve: { alias: { helpersmodule: fileURLToPath(new URL('../../src/index.ts', import.meta.url)) } },
+  },
+})
