@@ -8,7 +8,16 @@ export { DEFAULT_BREAKPOINTS, Setter } from './setter/Setter'
 export type { Breakpoint, Breakpoints, DisplayValue, MediaHandlers, MediaInstruction, MediaRange, SelectOptions, StyleMap } from './setter/Setter'
 
 export { Observer } from './observer/Observer'
-export type { EntryFor, ObserveOptions, ObserverCallback, ObserverType, OptionsFor } from './observer/Observer'
+export type {
+  BatchCallback,
+  ElementHandler,
+  EntryFor,
+  ObserveHandlers,
+  ObserveOptions,
+  ObserverCallback,
+  ObserverType,
+  OptionsFor,
+} from './observer/Observer'
 
 export { Keeper } from './keeper/Keeper'
 export type { KeeperOptions } from './keeper/Keeper'

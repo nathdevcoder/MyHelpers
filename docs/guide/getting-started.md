@@ -63,7 +63,7 @@ Colon strings, `key:what:pick:selector`, work in `Listener`, `Setter` and `Obser
 | `pick` | `all`, `first` or `last`. `Listener` also takes `delegate`. |
 | `selector` | Everything after that, so it may contain colons, like `li:not(:first-child)`. |
 
-`Listener` also takes `'click .card'` and `'cards: click .card'`; `Setter` takes `'cards: .card'` and `'@cards'`. A string that doesn't fit throws an `InstructionError` explaining
+`Listener` also takes `'click .card'` and `'cards: click .card'`; `Setter` takes `'cards: .card'` and `'@cards'`; `Observer` takes `'view .card'` and `'cards: view .card'`. A string that doesn't fit throws an `InstructionError` explaining
 the expected format. In TypeScript the event type is read from the string.
 
 ## Next

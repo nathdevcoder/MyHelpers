@@ -159,3 +159,111 @@ describe('a root that is missing', () => {
     expect(observer.elements('k')).toEqual([])
   })
 })
+
+describe('short form and view', () => {
+  it('"type selector" and "key: type selector" watch every match', () => {
+    observer.observe('resize .card', () => {})
+    expect([...latest().observed]).toEqual(cards())
+    observer.observe('cards: view #scroller .card:not(:first-child)', () => {})
+    expect(observer.elements('cards')).toEqual(cards().slice(1))
+  })
+
+  it('view is intersection, in strings and objects', () => {
+    observer.observe({ key: 'a', type: 'view', target: '.card', callback: () => {} })
+    observer.observe('b:view:first:.card', () => {})
+    expect(FakeObserver.instances).toHaveLength(2)
+    expect(observer.elements('b')).toEqual([cards()[0]])
+  })
+
+  it('leaves colon strings with spaced selectors alone', () => {
+    observer.observe('k:resize:last:#scroller .card', () => {})
+    expect(observer.elements('k')).toEqual([cards()[2]])
+  })
+
+  it('types the entry from the string', () => {
+    observer.observe('view .card', (entry) => expectTypeOf(entry).toEqualTypeOf<IntersectionObserverEntry>())
+    observer.observe('k: resize .card', (entry) => expectTypeOf(entry).toEqualTypeOf<ResizeObserverEntry>())
+    observer.observe('k:mutation:all:.card', (entry) => expectTypeOf(entry).toEqualTypeOf<MutationRecord>())
+  })
+})
+
+describe('enter and leave', () => {
+  it('gets the element, and leave only fires after enter', () => {
+    const enter = vi.fn()
+    const leave = vi.fn()
+    observer.observe('view .card', { enter, leave })
+    const [a, b] = cards()
+    latest().fire([{ target: a!, isIntersecting: false }, { target: b!, isIntersecting: true }])
+    latest().fire([{ target: b!, isIntersecting: false }])
+    expect(enter.mock.calls.map((c) => c[0])).toEqual([b])
+    expect(leave.mock.calls.map((c) => c[0])).toEqual([b])
+  })
+
+  it('with once, enters each element a single time', () => {
+    const enter = vi.fn()
+    observer.observe('reveal: view .card', { once: true, enter })
+    latest().fire([{ target: cards()[0]!, isIntersecting: true }])
+    latest().fire([{ target: cards()[0]!, isIntersecting: true }])
+    expect(enter).toHaveBeenCalledOnce()
+    expect(observer.elements('reveal')).toHaveLength(2)
+  })
+
+  it('explains handlers that do not fit the type', () => {
+    expect(() => observer.observe('view .card', {})).toThrow(/needs `callback`, `enter` or `leave`/)
+    expect(() => observer.observe('resize .card', { enter: () => {} } as never)).toThrow(/only work with intersection/)
+    expect(() => observer.observe('resize .card', { callback: () => {}, batch: true } as never)).toThrow(/only works with mutation/)
+  })
+})
+
+describe('refresh', () => {
+  const loadMore = () => document.querySelector('#scroller')!.insertAdjacentHTML('beforeend', '<div class="card">4</div><div class="card">5</div>')
+
+  it('watches matches added later, and not ones once already finished', () => {
+    observer.observe('reveal: view .card', { once: true, enter: () => {} })
+    latest().fire([{ target: cards()[0]!, isIntersecting: true }])
+    loadMore()
+    expect(observer.refresh('reveal')).toEqual(cards().slice(1))
+    expect([...latest().observed]).toEqual(cards().slice(1))
+  })
+
+  it('drops removed elements, and keeps manual unobserve', () => {
+    observer.observe('k: resize .card', () => {})
+    observer.unobserve('k', 0)
+    cards()[1]!.remove()
+    expect(observer.refresh('@k')).toEqual([cards()[1]])
+    expect(observer.refresh('nope')).toEqual([])
+  })
+
+  it('works for mutation observers', async () => {
+    const callback = vi.fn()
+    observer.observe('m: mutation .card', callback, { attributes: true })
+    loadMore()
+    observer.refresh('m')
+    cards()[4]!.setAttribute('data-x', '1')
+    await flush()
+    expect(callback).toHaveBeenCalledOnce()
+  })
+})
+
+describe('batch', () => {
+  it('calls back once per burst with every record', async () => {
+    const callback = vi.fn()
+    observer.observe('cart: mutation #scroller', { batch: true, callback })
+    const scroller = document.querySelector('#scroller')!
+    scroller.append(document.createElement('div'))
+    scroller.append(document.createElement('div'))
+    cards()[0]!.remove()
+    await flush()
+    expect(callback).toHaveBeenCalledOnce()
+    expect(callback.mock.calls[0]![0]).toHaveLength(3)
+  })
+
+  it('without batch, calls back per record', async () => {
+    const callback = vi.fn()
+    observer.observe('mutation #scroller', callback)
+    document.querySelector('#scroller')!.append(document.createElement('div'), document.createElement('div'))
+    cards()[0]!.remove()
+    await flush()
+    expect(callback).toHaveBeenCalledTimes(2)
+  })
+})

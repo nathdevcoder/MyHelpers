@@ -1,6 +1,6 @@
 # Observer
 
-Intersection, Mutation and Resize observers behind one API.
+Know when elements come into view, change size, or change inside, in one line.
 
 ```js
 import { Observer } from 'helpersmodule'
@@ -8,17 +8,57 @@ const observer = new Observer()
 ```
 
 <script setup>
-import { reveal, resize, cartCount } from '../demos/observer'
+import { reveal, loadMore, resize, cartCount } from '../demos/observer'
 </script>
+
+## Basic use
+
+```js
+observer.observe('view .product', { enter: (product) => product.classList.add('is-in') })
+observer.observe('cards: resize .card', (entry) => {})   // saved as "cards"
+```
+
+| Type | Fires when |
+| --- | --- |
+| `view` (or `intersection`) | An element comes into or goes out of view |
+| `resize` | An element changes size |
+| `mutation` | Something inside an element changes |
+
+| String | Means |
+| --- | --- |
+| `'view .card'` | Every `.card` |
+| `'cards: view .card'` | Every `.card`, saved as `cards` (the space matters) |
+| `'cards:view:first:.card'` | Only one: `first`, `last` or `all` |
+
+The second argument is a function, or an object of handlers. Native options such as `threshold` go third.
 
 ## Reveal on scroll
 
-`once: true` stops watching each element after it first becomes visible: the usual fade-in-on-scroll.
+`enter` gets the element when it comes into view, and `leave` when it goes out again.
+`once: true` stops watching each element after it first shows: the usual fade-in-on-scroll.
 The intersection `root` may be an element or a selector.
 
 <DemoFrame :demo="reveal" title="Collection page: scroll inside the box" />
 
 <<< @/demos/observer.ts#reveal{ts}
+
+## Load more
+
+Products added after `observe` are not watched yet. `refresh` finds the new matches and skips the ones
+`once` already finished.
+
+<DemoFrame :demo="loadMore" title="Load more: new products fade in too" />
+
+<<< @/demos/observer.ts#load-more{ts}
+
+## Mutation
+
+Defaults to `{ childList: true, subtree: true }` when you pass no options. By default the callback runs once
+per change record. With `batch: true` it runs once per burst, with every record.
+
+<DemoFrame :demo="cartCount" title="Cart badge: follows changes made by anyone" />
+
+<<< @/demos/observer.ts#mutation{ts}
 
 ## Resize
 
@@ -26,22 +66,28 @@ The intersection `root` may be an element or a selector.
 
 <<< @/demos/observer.ts#resize{ts}
 
-## Mutation
+## Handlers
 
-Defaults to `{ childList: true, subtree: true }` when you pass no options.
+| Handler | Types | Gets |
+| --- | --- | --- |
+| `callback` | all | `(entry, stop)`; `stop()` stops watching that entry's element |
+| `enter` / `leave` | `view` | `(element, entry)` |
+| `once` | `view` | Stop watching an element after it first comes into view |
+| `batch` | `mutation` | With `true`, `callback` gets `(records)` once per burst |
 
-<DemoFrame :demo="cartCount" title="Cart badge: follows changes made by anyone" />
+The object form takes the same handlers next to `type`, `target`, `pick`, `root`, `key` and `options`:
 
-<<< @/demos/observer.ts#mutation{ts}
+```js
+observer.observe({ type: 'view', target: '.product', root: '#collection', once: true, enter: show })
+```
 
-## API
+## Methods
 
 | Method | Does |
 | --- | --- |
-| `observe(options)` / `observe('key:type:pick:selector', callback, options?)` | Starts observing. Returns a disconnect function. Reusing a key replaces that observer. |
+| `observe(string, handlers, options?)` / `observe(object)` | Starts observing. Returns a disconnect function. Reusing a key replaces that observer. |
+| `refresh(key)` | Watches matches added since, and drops removed ones. |
 | `unobserve(key, elementOrIndex)` | Stops watching one element (works for mutation observers too). |
 | `disconnect(key, reset?)` | Disconnects; `reset(element)` runs on each element first. |
-| `reobserve(key, { callback, options, reset })` | Restarts on the same elements, optionally with a new callback or options. |
+| `reobserve(key, { callback, enter, leave, options, reset })` | Restarts on the same elements, optionally with new handlers or options. |
 | `elements(key)` / `keys()` / `clear()` | Watched elements / keys in use / disconnect everything. |
-
-Callbacks run once per entry and get `(entry, stop)`; calling `stop()` stops watching that entry's element.

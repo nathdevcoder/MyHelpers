@@ -109,26 +109,25 @@ setter.swapClass('.drawer', 'closed', 'open')   // and back again on the next ca
 ```js
 const observer = new Observer()
 
-// Reveal on scroll: stop watching each element after it first becomes visible
-observer.observe({
-  type: 'intersection', target: '.reveal', once: true, options: { threshold: 0.2 },
-  callback: (entry) => entry.isIntersecting && entry.target.classList.add('in'),
-})
+// Reveal on scroll. "view" is short for "intersection"; enter/leave get the element itself.
+observer.observe('reveal: view .product', { once: true, enter: (el) => el.classList.add('is-in') }, { threshold: 0.2 })
+observer.refresh('reveal')                           // after "Load more": watch the new products too
 
-observer.observe('area:resize:all:.area', (entry) => {
+observer.observe('area: resize .area', (entry) => {
   entry.target.classList.toggle('narrow', entry.contentRect.width < 300)
 })
 
-// Mutation defaults to { childList: true, subtree: true }
-observer.observe({ key: 'cart', type: 'mutation', target: '#cart-items', callback: (record) => updateTotals() })
+// Mutation defaults to { childList: true, subtree: true }; batch: one call per burst of changes
+observer.observe('cart: mutation #cart-items', { batch: true, callback: (records) => updateTotals() })
 
 observer.unobserve('area', 0)                      // by index or element (works for mutation too)
 observer.reobserve('area', { callback: other })    // restart on the same elements
 observer.disconnect('area', (el) => el.classList.remove('narrow'))
 ```
 
-The intersection root may be a selector: `options: { root: '#scroller' }`. Callbacks get a second argument, `stop()`,
-that stops watching that entry's element.
+The intersection root may be a selector: `{ root: '#scroller' }` as the third argument. Callbacks get a second
+argument, `stop()`, that stops watching that entry's element. Colon strings (`'area:resize:first:.area'`) and the
+object form (`{ type, target, root, key, ... }`) work too.
 
 ## Keeper
 
