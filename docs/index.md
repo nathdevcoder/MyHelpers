@@ -33,6 +33,14 @@ features:
     title: Formatter
     details: Prices (including Shopify money_format), dates, relative time, handles and text helpers.
     link: /api/formatter
+  - icon: 🗂️
+    title: Keeper
+    details: Recently viewed, dismissed popups and cart notes that last between pages, expire, and sync across tabs.
+    link: /api/keeper
+  - icon: 🚦
+    title: TaskQueue
+    details: Cart requests one at a time, so fast clicks can't leave the cart showing the wrong total.
+    link: /api/task-queue
 ---
 
 <script setup>

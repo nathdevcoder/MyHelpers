@@ -1,7 +1,7 @@
 {
   "name": "helpersmodule",
   "version": "2.0.0",
-  "description": "Small, typed DOM helpers: events, elements, observers, page-to-page state, data structures, formatters and SCSS utilities.",
+  "description": "Small, typed DOM helpers: events, elements, observers, page-to-page state, a task queue, formatters and SCSS utilities. Data structures on their own entry point.",
   "type": "module",
   "main": "./dist/myhelpers.js",
   "module": "./dist/myhelpers.js",
@@ -12,6 +12,10 @@
     ".": {
       "types": "./dist/types/index.d.ts",
       "import": "./dist/myhelpers.js"
+    },
+    "./structures": {
+      "types": "./dist/types/structures/index.d.ts",
+      "import": "./dist/structures.js"
     },
     "./iife": "./dist/myhelpers.iife.js",
     "./styler.css": "./dist/styler.css",
@@ -27,7 +31,7 @@
   "scripts": {
     "dev": "vite playground",
     "build": "npm run build:js && npm run build:types && npm run build:css",
-    "build:js": "vite build",
+    "build:js": "vite build && vite build --mode structures",
     "build:types": "tsc -p tsconfig.build.json",
     "build:css": "sass styles/styler.scss dist/styler.css --style=compressed --no-source-map",
     "typecheck": "tsc --noEmit",

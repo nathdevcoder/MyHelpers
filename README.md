@@ -1,14 +1,16 @@
 # MyHelpers
 
 Small, typed helpers for DOM-heavy sites such as Shopify themes: events, elements, media queries, observers,
-page-to-page state, formatters, data structures and SCSS utilities. No dependencies; 7 kB gzipped as one script.
+page-to-page state, a task queue, formatters and SCSS utilities. No dependencies; under 10 kB gzipped as one script.
 
 - **Listener**: add, remove, emit and delegate events, grouped under keys.
 - **Setter**: select and save elements, set styles, show/hide, swap classes, run code per breakpoint.
 - **Observer**: Intersection, Mutation and Resize observers with one API, plus reveal-once.
 - **Keeper**: state that survives page loads and syncs across tabs, or travels in the URL.
 - **Formatter**: money (including Shopify `money_format`), numbers, dates, relative time, handles, text.
-- **Data structures**: `LinkedList`, `Queue`, `Stack`, `BinarySearchTree`, `Graph`.
+- **TaskQueue**: async tasks in order, one at a time: cart requests that can't finish out of order.
+- **Data structures**: `LinkedList`, `Queue`, `Stack`, `BinarySearchTree`, `Graph`, on their own entry point
+  (`helpersmodule/structures`), so the browser bundle doesn't carry them.
 - **Styles**: SCSS breakpoints (same widths as `Setter`), layout mixins, button, typography, reset.
 
 ## Install
@@ -186,9 +188,25 @@ titleCase('heavy-duty hitch pin')                             // "Heavy-Duty Hit
 All of them are also on `Formatter`, e.g. `MyHelpers.Formatter.money(…)`. Set the shop's format once with
 `const f = Formatter.with({ moneyFormat: theme.moneyFormat, locale: 'de-DE' })`, then `f.money(1999)`.
 
+## TaskQueue
+
+```js
+const cart = new TaskQueue()                                   // { concurrency: 1 } by default
+
+cart.add(() => fetch('/cart/add.js', { method: 'POST', body })) // starts after the previous one has answered
+  .then((res) => res.json())
+cart.add(() => changeQuantity(line, qty), { key: `line-${line}` })  // a waiting task with this key is replaced
+await cart.idle()                                               // nothing waiting or running: render once
+cart.clear()                                                    // drop what hasn't started (AbortError)
+```
+
+A failed task rejects its own promise; the tasks after it still run.
+
 ## Data structures
 
 ```js
+import { LinkedList, Queue, Stack, BinarySearchTree, Graph } from 'helpersmodule/structures'
+
 const list = LinkedList.from([1, 2, 3]).insert(0, 0).reverse()   // iterable; at(-1), removeAt, remove, indexOf
 const queue = new Queue(['a', 'b']); queue.dequeue()              // 'a'
 const stack = new Stack([1, 2]); stack.pop()                      // 2

@@ -34,13 +34,10 @@ export type {
 export { Keeper } from './keeper/Keeper'
 export type { AddOptions, Expires, KeepOptions, KeeperOptions, ListName } from './keeper/Keeper'
 
-export { BinarySearchTree } from './structures/BinarySearchTree'
-export type { Compare } from './structures/BinarySearchTree'
-export { Graph } from './structures/Graph'
-export type { GraphOptions } from './structures/Graph'
-export { LinkedList } from './structures/LinkedList'
-export { Queue } from './structures/Queue'
-export { Stack } from './structures/Stack'
+export { TaskQueue } from './tasks/TaskQueue'
+export type { AddTaskOptions, TaskQueueOptions } from './tasks/TaskQueue'
+
+// LinkedList, Queue, Stack, BinarySearchTree and Graph: import them from 'helpersmodule/structures'.
 
 export {
   Formatter,

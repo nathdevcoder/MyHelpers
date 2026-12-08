@@ -117,6 +117,11 @@
 .demo-stage .note-label { display: grid; gap: 4px; max-width: 360px; font-size: 13px; color: var(--vp-c-text-2); }
 .demo-stage .note-input { padding: 6px 10px; border: 1px solid var(--vp-c-divider); border-radius: 8px; background: var(--vp-c-bg); color: var(--vp-c-text-1); }
 .demo-stage .note-header { margin-top: 12px; }
+.demo-stage .race { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.demo-stage .race-side { display: grid; gap: 8px; align-content: start; }
+.demo-stage .qty-line { max-width: 320px; }
+.demo-stage .stepper { display: inline-flex; align-items: center; gap: 10px; }
+.demo-stage .stepper .demo-btn { margin: 0; padding: 0 10px; }
 .demo-stage .app-slot { margin-top: 8px; min-height: 40px; }
 .demo-stage .review-widget { display: inline-block; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--vp-c-divider); }
 .demo-stage .review-widget.is-styled { border-color: var(--vp-c-brand-1); background: var(--vp-c-brand-soft); color: var(--vp-c-brand-1); }

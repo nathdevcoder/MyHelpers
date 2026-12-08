@@ -23,6 +23,8 @@ export default defineConfig({
           { text: 'Observer', link: '/api/observer' },
           { text: 'Keeper', link: '/api/keeper' },
           { text: 'Formatter', link: '/api/formatter' },
+          { text: 'TaskQueue', link: '/api/task-queue' },
+          { text: 'Data structures', link: '/api/structures' },
         ],
       },
     ],
@@ -33,6 +35,11 @@ export default defineConfig({
   },
   vite: {
     // Docs import the library by its package name and run straight from src/.
-    resolve: { alias: { helpersmodule: fileURLToPath(new URL('../../src/index.ts', import.meta.url)) } },
+    resolve: {
+      alias: [
+        { find: /^helpersmodule$/, replacement: fileURLToPath(new URL('../../src/index.ts', import.meta.url)) },
+        { find: /^helpersmodule\/structures$/, replacement: fileURLToPath(new URL('../../src/structures/index.ts', import.meta.url)) },
+      ],
+    },
   },
 })
