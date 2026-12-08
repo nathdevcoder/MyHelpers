@@ -144,12 +144,6 @@ export class Setter {
       if (this.#saved.has(name)) this.#saved.set(name, kept)
       return [...kept]
     }
-    const { root } = query.options
-    // A root selector that no longer matches means nothing to find, not "search the whole page".
-    if (typeof root === 'string' && !document.querySelector(root)) {
-      this.#saved.set(name, [])
-      return []
-    }
     return this.select(query.selector, query.options)
   }
 

@@ -197,3 +197,16 @@ describe('emit, off, replace', () => {
     expect(second).toHaveBeenCalledOnce()
   })
 })
+
+describe('a root that is missing', () => {
+  it.each(['#nope', null])('binds nothing for root %s instead of searching the page', (root) => {
+    const direct = vi.fn()
+    const delegated = vi.fn()
+    listener.on({ key: 'a', on: 'click', target: '.item', root, handler: direct })
+    listener.on({ on: 'click', target: '.item', root, delegate: true, handler: delegated })
+    $('.item').click()
+    expect(direct).not.toHaveBeenCalled()
+    expect(delegated).not.toHaveBeenCalled()
+    expect(listener.elements('a')).toEqual([])
+  })
+})

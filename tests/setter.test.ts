@@ -242,3 +242,11 @@ describe('media', () => {
     vi.unstubAllGlobals()
   })
 })
+
+describe('a root that is missing', () => {
+  it.each(['#nope', null])('finds and changes nothing for root %s', (root) => {
+    setter.text('.test', 'changed', { root })
+    expect(setter.select('k: .test', { root })).toEqual([])
+    expect(document.querySelector('.test')!.textContent).toBe('1')
+  })
+})

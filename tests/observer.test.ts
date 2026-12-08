@@ -152,3 +152,10 @@ describe('mutation (real jsdom MutationObserver)', () => {
     expect((callback.mock.calls[0]![0] as MutationRecord).target).toBe(cards()[1])
   })
 })
+
+describe('a root that is missing', () => {
+  it.each(['#nope', null])('observes nothing for root %s', (root) => {
+    observer.observe({ key: 'k', type: 'resize', target: '.card', root, callback: () => {} })
+    expect(observer.elements('k')).toEqual([])
+  })
+})

@@ -35,9 +35,13 @@ export function resolve(target: Target, { pick = 'all', root }: ResolveOptions =
   return pickFrom(found, pick)
 }
 
-/** Resolves a root given as a selector or a node. */
-export function resolveRoot(root: string | ParentNode | null | undefined): ParentNode | null {
-  if (root == null) return null
-  if (typeof root === 'string') return document.querySelector(root)
-  return root
+/**
+ * Resolves a root given as a selector or a node. `undefined` means no root was asked for.
+ * A root that was asked for but is missing (`null`, or a selector with no match) resolves to an
+ * empty fragment, so nothing is found there instead of the search widening to the whole page.
+ */
+export function resolveRoot(root: string | ParentNode | null | undefined): ParentNode | undefined {
+  if (root === undefined) return undefined
+  const found = typeof root === 'string' ? document.querySelector(root) : root
+  return found ?? document.createDocumentFragment()
 }
