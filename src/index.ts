@@ -2,7 +2,18 @@
  * MyHelpers v2. In the browser bundle (`myhelpers.iife.js`) everything here is on `window.MyHelpers`.
  */
 export { Listener } from './listener/Listener'
-export type { EventFor, EventName, Handler, InstructionEvent, ListenOptions, Unsubscribe } from './listener/Listener'
+export type {
+  EventFor,
+  EventName,
+  Handler,
+  InstructionEvent,
+  InstructionTarget,
+  ListenOptions,
+  ListenTarget,
+  OnOptions,
+  TimingOptions,
+  Unsubscribe,
+} from './listener/Listener'
 
 export { DEFAULT_BREAKPOINTS, Setter } from './setter/Setter'
 export type { Breakpoint, Breakpoints, DisplayValue, MediaHandlers, MediaInstruction, MediaRange, SelectOptions, StyleMap } from './setter/Setter'

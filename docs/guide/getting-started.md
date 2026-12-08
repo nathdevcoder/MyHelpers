@@ -48,9 +48,10 @@ listener.off('cards')
 
 ## Short strings, objects for extras
 
-The short strings are the everyday way. When you need more than a string can say, pass an object:
+The short strings are the everyday way. When you need more, add options as the third argument, or pass an object:
 
 ```js
+listener.on('click [data-remove]', remove, { live: true, root: '#cart-drawer' })
 listener.on({ on: 'click', target: '[data-remove]', root: '#cart-drawer', delegate: true, handler: remove })
 ```
 

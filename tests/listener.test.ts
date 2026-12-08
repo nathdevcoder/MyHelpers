@@ -210,3 +210,197 @@ describe('a root that is missing', () => {
     expect(listener.elements('a')).toEqual([])
   })
 })
+
+describe('window and document', () => {
+  it('"event window" and "event document" listen on them', () => {
+    const onWindow = vi.fn()
+    const onDocument = vi.fn()
+    listener.on('scroll window', onWindow)
+    listener.on('page: click document', onDocument)
+    window.dispatchEvent(new Event('scroll'))
+    $('#update').click()
+    expect(onWindow).toHaveBeenCalledWith(expect.any(Event), window)
+    expect(onDocument).toHaveBeenCalledWith(expect.any(MouseEvent), document)
+    expect(listener.off('page')).toBe(1)
+  })
+
+  it('works in the colon and object forms, and types the element', () => {
+    const handler = vi.fn()
+    listener.on('w:resize:all:window', handler)
+    listener.on({ on: 'resize', target: window, handler: (_e, win) => expectTypeOf(win).toEqualTypeOf<Window>() })
+    listener.on('keydown document', (_e, doc) => expectTypeOf(doc).toEqualTypeOf<Document>())
+    listener.on('click .item', (_e, el) => expectTypeOf(el).toEqualTypeOf<Element>())
+    window.dispatchEvent(new Event('resize'))
+    expect(handler).toHaveBeenCalledOnce()
+  })
+
+  it('refuses live on window', () => {
+    expect(() => listener.on('scroll window', () => {}, { live: true })).toThrow(/already covers everything/)
+  })
+})
+
+describe('live', () => {
+  it('delegates from the short form, covering elements added later', () => {
+    const seen: Element[] = []
+    listener.on('click .item', (_e, item) => seen.push(item), { live: true })
+    $('#list').insertAdjacentHTML('beforeend', '<li class="item">d</li>')
+    $$('.item')[3]!.click()
+    $('#list span').click()
+    expect(seen).toEqual([$$('.item')[3], $$('.item')[2]])
+  })
+
+  it('sits on root, and passes the other options through', () => {
+    const handler = vi.fn()
+    listener.on('list: click .item', handler, { live: true, root: '#list', once: true })
+    $('.link').click()
+    $$('.item')[0]!.click()
+    $$('.item')[1]!.click()
+    expect(handler).toHaveBeenCalledOnce()
+    expect(listener.keys()).toEqual([])
+  })
+
+  it('root without live narrows where the selector is searched', () => {
+    document.body.insertAdjacentHTML('beforeend', '<li class="item">outside</li>')
+    listener.on('k: click .item', () => {}, { root: '#list' })
+    expect(listener.elements('k')).toHaveLength(3)
+  })
+})
+
+describe('once', () => {
+  it('drops the binding after it fires, so keys and off stay true', () => {
+    const handler = vi.fn()
+    listener.on('save: click #update', handler, { once: true })
+    $('#update').click()
+    $('#update').click()
+    expect(handler).toHaveBeenCalledOnce()
+    expect(listener.keys()).toEqual([])
+    expect(listener.off('save')).toBe(0)
+  })
+
+  it('with several elements, each fires once and the binding goes after the last', () => {
+    const handler = vi.fn()
+    listener.on('items: click .item', handler, { once: true })
+    $$('.item')[0]!.click()
+    $$('.item')[0]!.click()
+    expect(listener.elements('items')).toEqual($$('.item').slice(1))
+    $$('.item')[1]!.click()
+    $$('.item')[2]!.click()
+    expect(handler).toHaveBeenCalledTimes(3)
+    expect(listener.keys()).toEqual([])
+  })
+
+  it('an aborted signal drops the binding too', () => {
+    const controller = new AbortController()
+    listener.on('k: click .item', () => {}, { signal: controller.signal })
+    controller.abort()
+    expect(listener.keys()).toEqual([])
+    expect(listener.on('k: click .item', () => {}, { signal: controller.signal })).toBeTypeOf('function')
+    expect(listener.keys()).toEqual([])
+  })
+})
+
+describe('debounce and throttle', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    document.body.insertAdjacentHTML('beforeend', '<input id="search"><input id="other">')
+  })
+  afterEach(() => vi.useRealTimers())
+  const type = (selector = '#search') => $(selector).dispatchEvent(new Event('input', { bubbles: true }))
+
+  it('debounce runs once events stop, with the last event and the element', () => {
+    const handler = vi.fn()
+    listener.on('input #search', handler, { debounce: 300 })
+    type()
+    vi.advanceTimersByTime(200)
+    type()
+    vi.advanceTimersByTime(299)
+    expect(handler).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(1)
+    expect(handler).toHaveBeenCalledOnce()
+    expect(handler).toHaveBeenCalledWith(expect.any(Event), $('#search'))
+  })
+
+  it('debounces each element on its own', () => {
+    const handler = vi.fn()
+    listener.on('input input', handler, { debounce: 100 })
+    type()
+    type('#other')
+    vi.advanceTimersByTime(100)
+    expect(handler).toHaveBeenCalledTimes(2)
+  })
+
+  it('throttle runs at once, then once per interval, ending on the last event', () => {
+    const handler = vi.fn()
+    listener.on('scroll window', handler, { throttle: 100 })
+    const scroll = () => window.dispatchEvent(new Event('scroll'))
+    scroll()
+    expect(handler).toHaveBeenCalledTimes(1)
+    scroll()
+    scroll()
+    vi.advanceTimersByTime(100)
+    expect(handler).toHaveBeenCalledTimes(2)
+    vi.advanceTimersByTime(500)
+    scroll()
+    expect(handler).toHaveBeenCalledTimes(3)
+  })
+
+  it('off cancels a pending call, and both at once is refused', () => {
+    const handler = vi.fn()
+    listener.on('search: input #search', handler, { debounce: 100 })
+    type()
+    listener.off('search')
+    vi.advanceTimersByTime(200)
+    expect(handler).not.toHaveBeenCalled()
+    expect(() => listener.on('input #search', () => {}, { debounce: 1, throttle: 1 })).toThrow(/not both/)
+  })
+
+  it('works with live and with replace', () => {
+    const first = vi.fn()
+    const second = vi.fn()
+    listener.on('q: input #search', first, { live: true, debounce: 100 })
+    type()
+    listener.replace('q:input', second, { throttle: 50 })
+    vi.advanceTimersByTime(200)
+    expect(first).not.toHaveBeenCalled()
+    type()
+    expect(second).toHaveBeenCalledOnce()
+  })
+})
+
+describe('key filter', () => {
+  const press = (key: string, target: EventTarget = document) =>
+    target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+
+  it('"keydown.escape" runs only for Escape, with a KeyboardEvent', () => {
+    const handler = vi.fn()
+    listener.on('keydown.escape document', (e) => {
+      expectTypeOf(e).toEqualTypeOf<KeyboardEvent>()
+      handler(e.key)
+    })
+    press('Enter')
+    press('Escape')
+    expect(handler.mock.calls).toEqual([['Escape']])
+  })
+
+  it('knows short names, and works on elements and live', () => {
+    const handler = vi.fn()
+    listener.on('keydown.esc document', () => handler('esc'))
+    listener.on('keyup.space .item', () => handler('space'))
+    listener.on('keydown.enter .item', () => handler('enter'), { live: true })
+    press('Escape')
+    $$('.item')[0]!.dispatchEvent(new KeyboardEvent('keyup', { key: ' ' }))
+    press('Enter', $$('.item')[1]!)
+    expect(handler.mock.calls.flat()).toEqual(['esc', 'space', 'enter'])
+  })
+
+  it('off matches the written name or the plain event, and other dotted events are left alone', () => {
+    listener.on('k: keydown.escape document', () => {})
+    listener.on('k: keydown.enter document', () => {})
+    expect(listener.off('k:keydown.escape')).toBe(1)
+    expect(listener.off('k:keydown')).toBe(1)
+    const handler = vi.fn()
+    listener.on('cart.updated document', handler)
+    document.dispatchEvent(new CustomEvent('cart.updated'))
+    expect(handler).toHaveBeenCalledOnce()
+  })
+})

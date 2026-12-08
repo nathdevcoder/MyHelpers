@@ -87,13 +87,13 @@ export const delegation: Demo = {
         .join('')
     }
 
-    // Delegated, so it still works after every re-render.
-    listener.on(':click:delegate:.drawer-lines .remove', (event, button) => {
+    // live: one listener that also covers buttons added later, so it survives every re-render.
+    listener.on('click .drawer-lines .remove', (event, button) => {
       const name = button.previousElementSibling!.textContent!
       items.splice(items.indexOf(name), 1)
       render()
       log(`removed ${name}`)
-    })
+    }, { live: true })
 
     listener.on('click .rerender', () => {
       const name = extras.shift()
@@ -104,5 +104,107 @@ export const delegation: Demo = {
     })
     // #endregion delegation
     return () => listener.clear()
+  },
+}
+
+const catalog = ['Tote bag', 'Trucker cap', 'Travel mug', 'Tee', 'Wool socks', 'Wall poster', 'Weekend backpack']
+
+export const search: Demo = {
+  html: `
+    <input class="search-box" type="search" placeholder="Search the store: try t or w" aria-label="Search">
+    <ul class="search-results"></ul>
+    <p class="demo-hint search-stats">Keystrokes: 0 · searches: 0</p>`,
+  setup(root, log) {
+    let keystrokes = 0
+    let searches = 0
+    const stats = () => (root.querySelector('.search-stats')!.textContent = `Keystrokes: ${keystrokes} · searches: ${searches}`)
+    const counter = new Listener()
+    counter.on('input .search-box', () => (keystrokes++, stats()))
+
+    // #region debounce
+    const listener = new Listener()
+
+    // Predictive search: ask the server once typing pauses, not on every key.
+    listener.on('input .search-box', (event, box) => {
+      const query = (box as HTMLInputElement).value.trim().toLowerCase()
+      const found = query ? catalog.filter((name) => name.toLowerCase().includes(query)) : []
+      root.querySelector('.search-results')!.innerHTML = found.map((name) => `<li>${name}</li>`).join('')
+      searches++
+      log(`searched "${query}": ${found.length} result(s)`)
+    }, { debounce: 300 })
+    // #endregion debounce
+
+    const stopStats = listener.on('input .search-box', stats, { debounce: 300 })
+    return () => {
+      stopStats()
+      listener.clear()
+      counter.clear()
+    }
+  },
+}
+
+export const drawerKeys: Demo = {
+  html: `
+    <button class="demo-btn open-drawer">Open cart</button>
+    <div class="drawer side-drawer" hidden>
+      <div class="drawer-title">Your cart</div>
+      <p class="demo-hint">Press Escape, or click anywhere outside, to close.</p>
+    </div>`,
+  setup(root, log) {
+    // #region keys
+    const listener = new Listener()
+    const drawer = root.querySelector<HTMLElement>('.side-drawer')!
+    const close = (how: string) => {
+      if (drawer.hidden) return
+      drawer.hidden = true
+      log(`closed by ${how}`)
+    }
+
+    listener.on('click .open-drawer', () => {
+      drawer.hidden = false
+      log('opened')
+    })
+    // Only Escape: no "if (event.key === 'Escape')" to write.
+    listener.on('keydown.escape document', () => close('Escape'))
+    // "document" and "window" are listened to by name.
+    listener.on('click document', (event) => {
+      const target = event.target as Element
+      if (!target.closest('.side-drawer, .open-drawer')) close('a click outside')
+    })
+    // #endregion keys
+    return () => listener.clear()
+  },
+}
+
+export const backToTop: Demo = {
+  html: `
+    <p>Scroll this page up and down.</p>
+    <p class="demo-hint scroll-stats">Scroll events: 0 · handler runs: 0</p>
+    <button class="demo-btn back-to-top" hidden>↑ Back to top</button>`,
+  setup(root) {
+    let events = 0
+    let runs = 0
+    const stats = () => (root.querySelector('.scroll-stats')!.textContent = `Scroll events: ${events} · handler runs: ${runs}`)
+    const counter = new Listener()
+    counter.on('scroll window', () => (events++, stats()))
+
+    // #region throttle
+    const listener = new Listener()
+    const button = root.querySelector<HTMLElement>('.back-to-top')!
+
+    // Scroll fires dozens of times a second. Throttle: at most every 200 ms, plus once at the end.
+    listener.on('scroll window', () => {
+      button.hidden = window.scrollY < 400
+      runs++
+    }, { throttle: 200 })
+    listener.on('click .back-to-top', () => window.scrollTo({ top: 0, behavior: 'smooth' }))
+    // #endregion throttle
+
+    const stopStats = listener.on('scroll window', stats, { throttle: 200 })
+    return () => {
+      stopStats()
+      listener.clear()
+      counter.clear()
+    }
   },
 }

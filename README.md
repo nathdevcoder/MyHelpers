@@ -49,10 +49,17 @@ listener.on('cards: click .product-card', select)         // saved as "cards" (t
 listener.on('cards:click:first:.product-card', select)    // first, last or all
 listener.on('cards:mouseenter', preview)                  // another event on the saved elements
 
-// Delegation: one listener, matches elements added later (re-rendered sections, cart drawers…)
-listener.on(':click:delegate:[data-remove]', (e, button) => remove(button))
+// live: one listener that also covers elements added later (re-rendered sections, cart drawers…)
+listener.on('click [data-remove]', (e, button) => remove(button), { live: true, root: '#cart-drawer' })
 
-// Object form, for a root or native options
+// Timing, per element
+listener.on('input #search', search, { debounce: 300 })        // once typing pauses
+listener.on('scroll window', updateHeader, { throttle: 100 })  // at most every 100 ms, plus the last
+
+// window / document by name, and key filters
+listener.on('keydown.escape document', closeDrawer)              // only Escape
+
+// Object form: the same, spelled out (delegate: true is live)
 listener.on({ on: 'click', target: '[data-remove]', root: '#cart-drawer', delegate: true, handler: remove })
 
 // Custom events: emit to every saved element, or to one by index
@@ -67,8 +74,9 @@ listener.elements('cards')                     // saved elements
 listener.clear()                               // everything
 ```
 
-Delegated `focus`, `blur`, `mouseenter`, `mouseleave` and other non-bubbling events are listened to in the capture phase
-automatically.
+Live `focus`, `blur`, `mouseenter`, `mouseleave` and other non-bubbling events are listened to in the capture phase
+automatically. `once` drops the binding after it fires, so `keys()` and `off()` stay accurate. A debounced handler runs
+after the event, so use its `element` argument rather than `event.currentTarget`.
 
 ## Setter
 
