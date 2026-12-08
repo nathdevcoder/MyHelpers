@@ -110,8 +110,10 @@ setter.swapClass('.drawer', 'closed', 'open')   // and back again on the next ca
 const observer = new Observer()
 
 // Reveal on scroll. "view" is short for "intersection"; enter/leave get the element itself.
-observer.observe('reveal: view .product', { once: true, enter: (el) => el.classList.add('is-in') }, { threshold: 0.2 })
-observer.refresh('reveal')                           // after "Load more": watch the new products too
+// live: products added later (Load more, section re-renders) are watched too
+observer.observe('reveal: view .product', { once: true, enter: (el) => el.classList.add('is-in') }, { live: true, threshold: 0.2 })
+
+const widget = await observer.waitFor('.jdgm-widget')  // an app's widget that loads late; null after 10s
 
 observer.observe('area: resize .area', (entry) => {
   entry.target.classList.toggle('narrow', entry.contentRect.width < 300)
@@ -120,12 +122,14 @@ observer.observe('area: resize .area', (entry) => {
 // Mutation defaults to { childList: true, subtree: true }; batch: one call per burst of changes
 observer.observe('cart: mutation #cart-items', { batch: true, callback: (records) => updateTotals() })
 
+observer.refresh('area')                           // without live: look for new matches yourself
 observer.unobserve('area', 0)                      // by index or element (works for mutation too)
 observer.reobserve('area', { callback: other })    // restart on the same elements
 observer.disconnect('area', (el) => el.classList.remove('narrow'))
 ```
 
-The intersection root may be a selector: `{ root: '#scroller' }` as the third argument. Callbacks get a second
+The intersection root may be a selector: `{ root: '#scroller' }` as the third argument (one that matches nothing
+watches nothing). Callbacks get a second
 argument, `stop()`, that stops watching that entry's element. Colon strings (`'area:resize:first:.area'`) and the
 object form (`{ type, target, root, key, ... }`) work too.
 

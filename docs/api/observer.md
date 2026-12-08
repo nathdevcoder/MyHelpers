@@ -8,7 +8,7 @@ const observer = new Observer()
 ```
 
 <script setup>
-import { reveal, loadMore, resize, cartCount } from '../demos/observer'
+import { reveal, loadMore, lateApp, resize, cartCount } from '../demos/observer'
 </script>
 
 ## Basic use
@@ -36,7 +36,8 @@ The second argument is a function, or an object of handlers. Native options such
 
 `enter` gets the element when it comes into view, and `leave` when it goes out again.
 `once: true` stops watching each element after it first shows: the usual fade-in-on-scroll.
-The intersection `root` may be an element or a selector.
+The intersection `root` may be an element or a selector. A selector that matches nothing watches nothing,
+rather than falling back to the whole viewport.
 
 <DemoFrame :demo="reveal" title="Collection page: scroll inside the box" />
 
@@ -44,12 +45,25 @@ The intersection `root` may be an element or a selector.
 
 ## Load more
 
-Products added after `observe` are not watched yet. `refresh` finds the new matches and skips the ones
-`once` already finished.
+Products added after `observe` are not watched yet. Put `live: true` with the options and new matches are
+watched as they arrive, from "Load more", infinite scroll or a section re-render. Ones `once` already finished
+stay finished.
 
 <DemoFrame :demo="loadMore" title="Load more: new products fade in too" />
 
 <<< @/demos/observer.ts#load-more{ts}
+
+Without `live`, call `observer.refresh('products')` after adding them. It returns the elements now watched.
+
+## Wait for an element
+
+`waitFor` resolves with the element once it is on the page: at once if it is already there, otherwise when it
+is added or gets the class the selector asks for (`'.drawer.is-open'`). After `timeout` ms (default 10000) it
+resolves `null`. `timeout: 0` waits until `clear()`.
+
+<DemoFrame :demo="lateApp" title="A review app that loads late" />
+
+<<< @/demos/observer.ts#wait-for{ts}
 
 ## Mutation
 
@@ -75,6 +89,9 @@ per change record. With `batch: true` it runs once per burst, with every record.
 | `once` | `view` | Stop watching an element after it first comes into view |
 | `batch` | `mutation` | With `true`, `callback` gets `(records)` once per burst |
 
+`live: true` goes with the options (third argument, or `options` in the object form) and works for every type.
+It needs the target as a selector.
+
 The object form takes the same handlers next to `type`, `target`, `pick`, `root`, `key` and `options`:
 
 ```js
@@ -86,8 +103,9 @@ observer.observe({ type: 'view', target: '.product', root: '#collection', once: 
 | Method | Does |
 | --- | --- |
 | `observe(string, handlers, options?)` / `observe(object)` | Starts observing. Returns a disconnect function. Reusing a key replaces that observer. |
-| `refresh(key)` | Watches matches added since, and drops removed ones. |
+| `refresh(key)` | Watches matches added since, and drops removed ones. Not needed with `live`. |
+| `waitFor(selector, { root, timeout })` | Resolves with the element once it is on the page, or `null` after the timeout. |
 | `unobserve(key, elementOrIndex)` | Stops watching one element (works for mutation observers too). |
 | `disconnect(key, reset?)` | Disconnects; `reset(element)` runs on each element first. |
 | `reobserve(key, { callback, enter, leave, options, reset })` | Restarts on the same elements, optionally with new handlers or options. |
-| `elements(key)` / `keys()` / `clear()` | Watched elements / keys in use / disconnect everything. |
+| `elements(key)` / `keys()` / `clear()` | Watched elements / keys in use / disconnect everything (and end pending `waitFor`s with `null`). |

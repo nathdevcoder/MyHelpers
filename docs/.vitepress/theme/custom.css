@@ -102,6 +102,9 @@
 .demo-stage .count-badge {
   font-size: 13px; padding: 2px 10px; border-radius: 999px; background: var(--vp-c-brand-1); color: white;
 }
+.demo-stage .app-slot { margin-top: 8px; min-height: 40px; }
+.demo-stage .review-widget { display: inline-block; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--vp-c-divider); }
+.demo-stage .review-widget.is-styled { border-color: var(--vp-c-brand-1); background: var(--vp-c-brand-soft); color: var(--vp-c-brand-1); }
 .demo-stage .resizable { resize: horizontal; overflow: hidden; width: 380px; min-width: 150px; max-width: 100%; padding: 4px; border: 1px dashed var(--vp-c-divider); border-radius: 10px; }
 .demo-stage .wide-card { display: flex; align-items: center; gap: 16px; padding: 14px; border-radius: 8px; background: var(--vp-c-bg-soft); }
 .demo-stage .resizable.is-narrow .wide-card { flex-direction: column; text-align: center; }

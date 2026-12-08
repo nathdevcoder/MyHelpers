@@ -17,6 +17,7 @@ export type {
   ObserverCallback,
   ObserverType,
   OptionsFor,
+  WaitForOptions,
 } from './observer/Observer'
 
 export { Keeper } from './keeper/Keeper'

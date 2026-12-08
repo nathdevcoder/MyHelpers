@@ -267,3 +267,90 @@ describe('batch', () => {
     expect(callback).toHaveBeenCalledTimes(2)
   })
 })
+
+describe('a missing intersection root', () => {
+  it('watches nothing instead of the whole viewport', () => {
+    observer.observe('k: view .card', () => {}, { root: '#nope' })
+    expect(observer.elements('k')).toEqual([])
+    expect([...latest().observed]).toEqual([])
+    expect(observer.refresh('k')).toEqual([])
+  })
+
+  it('still lets null mean the viewport', () => {
+    observer.observe('k: view .card', () => {}, { root: null })
+    expect(observer.elements('k')).toHaveLength(3)
+  })
+})
+
+describe('live', () => {
+  const addCards = () => document.querySelector('#scroller')!.insertAdjacentHTML('beforeend', '<div class="card">4</div><div class="card">5</div>')
+
+  it('watches matches added later, with no refresh call', async () => {
+    observer.observe('reveal: view .card', { once: true, enter: () => {} }, { live: true, threshold: 0.5 })
+    expect(latest().options).toEqual({ threshold: 0.5 })
+    latest().fire([{ target: cards()[0]!, isIntersecting: true }])
+    addCards()
+    await flush()
+    expect(observer.elements('reveal')).toEqual(cards().slice(1))
+  })
+
+  it('drops removed elements and stops with disconnect', async () => {
+    observer.observe('k: resize .card', () => {}, { live: true })
+    cards()[0]!.remove()
+    await flush()
+    expect(observer.elements('k')).toHaveLength(2)
+    observer.disconnect('k')
+    addCards()
+    await flush()
+    expect(latest().observed.size).toBe(0)
+  })
+
+  it('works for mutation observers and keeps live off the native options', async () => {
+    const callback = vi.fn()
+    observer.observe('m: mutation .card', callback, { live: true, attributes: true })
+    addCards()
+    await flush()
+    cards()[4]!.setAttribute('data-x', '1')
+    await flush()
+    expect(callback).toHaveBeenCalledOnce()
+  })
+
+  it('needs a selector target, and leaves the old observer alone when it throws', () => {
+    observer.observe('k: resize .card', () => {})
+    expect(() => observer.observe({ key: 'k', type: 'resize', target: cards()[0]!, callback: () => {}, options: { live: true } })).toThrow(/needs the target as a selector/)
+    expect(observer.elements('k')).toHaveLength(3)
+  })
+})
+
+describe('waitFor', () => {
+  it('resolves at once when the element is already there', async () => {
+    await expect(observer.waitFor('.card')).resolves.toBe(cards()[0])
+  })
+
+  it('resolves when the element is added later', async () => {
+    const waiting = observer.waitFor('.review-widget')
+    setTimeout(() => document.body.insertAdjacentHTML('beforeend', '<div class="review-widget"></div>'), 5)
+    const widget = await waiting
+    expect(widget).toBe(document.querySelector('.review-widget'))
+    expect(widget).not.toBeNull()
+  })
+
+  it('resolves when an element gets the class the selector asks for', async () => {
+    const waiting = observer.waitFor('.card.is-open')
+    cards()[1]!.classList.add('is-open')
+    await expect(waiting).resolves.toBe(cards()[1])
+  })
+
+  it('looks inside root only', async () => {
+    document.body.insertAdjacentHTML('beforeend', '<aside><p class="note"></p></aside>')
+    const waiting = observer.waitFor('.note', { root: '#scroller', timeout: 20 })
+    await expect(waiting).resolves.toBeNull()
+  })
+
+  it('resolves null after the timeout, or when cleared', async () => {
+    await expect(observer.waitFor('.never', { timeout: 10 })).resolves.toBeNull()
+    const waiting = observer.waitFor('.never', { timeout: 0 })
+    observer.clear()
+    await expect(waiting).resolves.toBeNull()
+  })
+})
