@@ -15,17 +15,11 @@ page-to-page state, a task queue, formatters and SCSS utilities. No dependencies
 
 ## Install
 
-The package is not on npm yet, so build it first:
+The package is not on npm yet. Get it from the [latest release](https://github.com/nathdevcoder/MyHelpers/releases/latest).
 
-```bash
-git clone https://github.com/nathdevcoder/MyHelpers.git
-cd MyHelpers
-npm install
-npm run build
-```
-
-**In a Shopify theme or any plain page**: copy `dist/myhelpers.iife.js` into the theme's `assets/` and load it.
-Everything is on `window.MyHelpers`.
+**In a Shopify theme or any plain page**: download
+[`myhelpers.iife.js`](https://github.com/nathdevcoder/MyHelpers/releases/latest/download/myhelpers.iife.js),
+put it in the theme's `assets/` and load it. Everything is on `window.MyHelpers`.
 
 ```liquid
 <script src="{{ 'myhelpers.iife.js' | asset_url }}" defer></script>
@@ -34,10 +28,10 @@ Everything is on `window.MyHelpers`.
 </script>
 ```
 
-**With a bundler**: install the built folder from your project (adjust the path to where you cloned it), then import.
+**With a bundler**: install the package from the release, then import.
 
 ```bash
-npm install ../MyHelpers
+npm install https://github.com/nathdevcoder/MyHelpers/releases/download/v2.0.0/nathdevcoder-myhelpers-2.0.0.tgz
 ```
 
 ```js

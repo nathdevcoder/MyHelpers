@@ -8,7 +8,8 @@ The goal is less code to write and read for the same result.
 
 ### In a Shopify theme or a plain page
 
-Copy `dist/myhelpers.iife.js` into the theme's `assets/` folder and load it. Everything is on `window.MyHelpers`.
+Download [`myhelpers.iife.js`](https://github.com/nathdevcoder/MyHelpers/releases/latest/download/myhelpers.iife.js),
+put it in the theme's `assets/` folder and load it. Everything is on `window.MyHelpers`.
 
 ```liquid
 <script src="{{ 'myhelpers.iife.js' | asset_url }}" defer></script>
@@ -19,10 +20,10 @@ Copy `dist/myhelpers.iife.js` into the theme's `assets/` folder and load it. Eve
 
 ### With a bundler
 
-The package is not on npm yet. Clone the repo, run `npm install` and `npm run build`, then install it from that folder:
+The package is not on npm yet. Install it from the [GitHub release](https://github.com/nathdevcoder/MyHelpers/releases/latest):
 
 ```bash
-npm install ../MyHelpers
+npm install https://github.com/nathdevcoder/MyHelpers/releases/download/v2.0.0/nathdevcoder-myhelpers-2.0.0.tgz
 ```
 
 ```js
