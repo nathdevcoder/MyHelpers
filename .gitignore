@@ -3,3 +3,4 @@
 *.log
 docs/.vitepress/cache
 docs/.vitepress/dist
+.claude/
