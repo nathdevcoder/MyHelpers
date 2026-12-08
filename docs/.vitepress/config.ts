@@ -12,9 +12,11 @@ export default defineConfig({
     nav: [
       { text: 'Guide', link: '/guide/getting-started' },
       { text: 'API', link: '/api/listener' },
+      { text: 'Demo store', link: '/examples/store' },
     ],
     sidebar: [
       { text: 'Guide', items: [{ text: 'Getting started', link: '/guide/getting-started' }] },
+      { text: 'Example', items: [{ text: 'Demo store', link: '/examples/store' }] },
       {
         text: 'API',
         items: [

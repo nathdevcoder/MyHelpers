@@ -41,6 +41,10 @@ features:
     title: TaskQueue
     details: Cart requests one at a time, so fast clicks can't leave the cart showing the wrong total.
     link: /api/task-queue
+  - icon: 🛍️
+    title: Demo store
+    details: Every module working together in one small store, with the code explained piece by piece.
+    link: /examples/store
 ---
 
 <script setup>
