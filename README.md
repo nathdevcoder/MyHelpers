@@ -168,17 +168,23 @@ names the keys that have defaults).
 money(1999, { cents: true })                                  // "$19.99"
 money(1234.5, { currency: 'EUR', locale: 'de-DE' })           // "1.234,50 €"
 shopifyMoney(249900, '{{amount_with_comma_separator}} €')     // "2.499,00 €"
+shopifyMoney('19.9')                                          // "$19.90" (a string with a dot is an amount)
+percentOff(2999, 1999)                                        // "33%" (rounded down; "" when not on sale)
 percent(0.256)                                                // "26%"
 compact(1250)                                                 // "1.3K"
 date('2026-12-08', 'long')                                    // "December 8, 2026"
 relativeTime(Date.now() - 3_600_000)                          // "1 hour ago"
-plural(3, 'box', 'boxes')                                     // "3 boxes"
+countdown(saleEnd).text                                       // "2d 4h 13m" (and days, hours, … done)
+plural(1200, 'item')                                          // "1,200 items"
+list(['Red', 'Blue', 'Green'])                                // "Red, Blue, and Green"
+truncate(stripHtml(product.description), 120)                 // a plain-text excerpt
 truncate('Heavy duty ball mount', 16)                         // "Heavy duty ball…"
 handleize(`Men's 2" Ball Mount!`)                             // "mens-2-ball-mount"
 titleCase('heavy-duty hitch pin')                             // "Heavy-Duty Hitch Pin"
 ```
 
-All of them are also on `Formatter`, e.g. `MyHelpers.Formatter.money(…)`.
+All of them are also on `Formatter`, e.g. `MyHelpers.Formatter.money(…)`. Set the shop's format once with
+`const f = Formatter.with({ moneyFormat: theme.moneyFormat, locale: 'de-DE' })`, then `f.money(1999)`.
 
 ## Data structures
 

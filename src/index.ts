@@ -46,18 +46,22 @@ export {
   Formatter,
   capitalize,
   compact,
+  countdown,
   date,
   handleize,
+  list,
   money,
   number,
   percent,
+  percentOff,
   plural,
   relativeTime,
   shopifyMoney,
+  stripHtml,
   titleCase,
   truncate,
 } from './formatter/Formatter'
-export type { DateStyle, MoneyOptions } from './formatter/Formatter'
+export type { Countdown, DateStyle, FormatterDefaults, FormatterSet, MoneyOptions } from './formatter/Formatter'
 
 export { InstructionError } from './internal/instruction'
 export type { Pick, Target } from './internal/dom'
